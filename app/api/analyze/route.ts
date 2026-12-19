@@ -51,7 +51,8 @@ export async function POST(request: NextRequest) {
   const parsed = reportInputSchema.safeParse(json);
   if (!parsed.success) return Response.json({ error: "Please check the report details.", details: parsed.error.flatten() }, { status: 400 });
   if (parsed.data.website?.trim()) return Response.json({ error: "The report could not be accepted." }, { status: 400 });
-  const { website: _website, ...input } = parsed.data as ReportInput & { website?: string };
+  const input: ReportInput = { ...parsed.data };
+  delete input.website;
   if (input.imageDataUrl && !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(input.imageDataUrl)) {
     return Response.json({ error: "Upload a JPEG, PNG, or WebP photo." }, { status: 400 });
   }
