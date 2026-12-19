@@ -153,9 +153,9 @@ export default function AdminPage() {
 
   if (!officer) {
     return (
-      <main className="min-h-dvh bg-[#f7f9f8] px-4 py-10 sm:px-6">
+      <main className="min-h-dvh bg-[#f7f9f8] px-4 py-6 sm:px-6">
         <div className="mx-auto max-w-lg space-y-6">
-          <div><Link href="/" className="type-caption text-emerald-800 underline">← Back to Kinetic Trace</Link><p className="mt-5 type-caption font-semibold uppercase tracking-wide text-emerald-800">Kinetic Trace · Administration</p><h1 className="mt-2 type-display-lg text-slate-900">Officer sign-in</h1><p className="mt-2 type-body text-slate-600">Only authenticated officer and admin profiles can review case evidence or approve notices.</p></div>
+          <div><Link href="/" className="type-caption text-emerald-800 underline">← Back to Kinetic Trace</Link><p className="mt-5 type-caption font-semibold uppercase tracking-wide text-emerald-800">Kinetic Trace · Administration</p><h1 className="page-title mt-2 text-slate-900">Officer sign-in</h1><p className="mt-2 type-body text-slate-600">Only authenticated officer and admin profiles can review case evidence or approve notices.</p></div>
           {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 type-body text-red-800">{error}</p>}
           <form className="panel space-y-4" onSubmit={(event) => { event.preventDefault(); void signIn("/api/admin/login"); }}>
             <label className="field"><span>Officer email</span><input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
