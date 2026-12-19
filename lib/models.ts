@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const pollutionCategories = ["smoke", "dust", "odour", "water_discolouration", "dumping_burning", "unclear"] as const;
-export const investigationStatuses = ["new", "verified", "notice drafted", "approved"] as const;
+export const investigationStatuses = ["new", "verified", "notice drafted", "approved", "rejected"] as const;
 
 export const reportInputSchema = z.object({
   text: z.string().trim().min(4).max(4000),
