@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
     place: `${input.latitude.toFixed(5)}, ${input.longitude.toFixed(5)}`,
     status: "new" as const,
     createdAt: now,
-    isDemo: extractionSimulated || weather.simulated || evidenceSummarySimulated,
+    // A real resident submission is never demo data. Simulation is tracked independently\n    // on extraction, weather and evidence-summary fields and labelled in the UI.\n    isDemo: false,
     extraction,
     extractionSimulated,
     evidenceSummary: summary,
