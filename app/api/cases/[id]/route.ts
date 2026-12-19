@@ -15,7 +15,7 @@ export async function GET(request: Request, context: CaseRouteContext) {
 
     // Photo bytes are served by the separately authorized photo route.
     return Response.json({
-      case: { ...record, imageDataUrl: undefined, imageStoragePath: undefined },
+      case: { ...record, imageDataUrl: undefined },
       canReview: true,
     });
   } catch (error) {
