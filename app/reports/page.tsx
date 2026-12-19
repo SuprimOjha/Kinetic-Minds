@@ -154,7 +154,7 @@ export default function ReportsPage() {
       });
       const result = await new Promise<{ statusCode: number; data: {
         status?: string;
-        case?: CaseRecord;
+        case?: Pick<CaseRecord, "id">;
         questions?: string[];
         error?: string;
       } }>((resolve, reject) => {
@@ -169,7 +169,7 @@ export default function ReportsPage() {
           try {
             resolve({
               statusCode: request.status,
-              data: JSON.parse(request.responseText) as { status?: string; case?: CaseRecord; questions?: string[]; error?: string },
+              data: JSON.parse(request.responseText) as { status?: string; case?: Pick<CaseRecord, "id">; questions?: string[]; error?: string },
             });
           } catch {
             reject(new Error("The server returned an unreadable response. Please retry."));

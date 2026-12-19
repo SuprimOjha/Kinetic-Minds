@@ -89,7 +89,7 @@ export default function CaseDetailPage() {
       {error && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {message && <p role="status" className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
 
-      <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
+      <div className="grid gap-6 pb-32 xl:grid-cols-[1.05fr_0.95fr]">
         <div className="space-y-6">
           <section className="panel">
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold text-slate-900">Photo and reported facts</h2>{record.extractionSimulated && <span className="simulated-badge">SIMULATED EXTRACTION</span>}</div>

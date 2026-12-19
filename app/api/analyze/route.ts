@@ -149,5 +149,5 @@ export async function POST(request: NextRequest) {
     timeline: [{ status: "new", at: now, note: "Report received; human verification required." }],
   } satisfies Omit<CaseRecord, "id">;
   const saved = await saveCase(record);
-  return Response.json({ status: "created", case: saved }, { status: 201 });
+  return Response.json({ status: "created", case: { id: saved.id } }, { status: 201 });
 }

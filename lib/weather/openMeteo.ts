@@ -34,6 +34,7 @@ export async function getOpenMeteo(lat: number, lon: number, time: string): Prom
       nearest = index;
       delta = currentDelta;
     }
+    if (delta > 90 * 60 * 1000) throw new Error("Open-Meteo has no observation near the report time.");
   }
   const reading = {
     windSpeedKmh: data.hourly.wind_speed_10m[nearest],
