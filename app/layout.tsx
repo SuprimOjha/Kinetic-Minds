@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Gati Pramaan | Environmental Intelligence",
+  title: "Kinetic Trace | Environmental Intelligence",
   description:
     "An AI-assisted environmental evidence and accountability platform for Nepal.",
 };

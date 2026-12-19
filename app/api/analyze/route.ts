@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import OpenAI from "openai";
-import { aiAnalysisSchema, reportSchema } from "@/lib/models";
+import { reportSchema } from "@/lib/models";
+import { parseAiAnalysis } from "@/lib/analysis";
 
 export async function POST(request: NextRequest) {
   const body = await request.json();
@@ -56,9 +57,8 @@ export async function POST(request: NextRequest) {
 
     const content = completion.choices[0]?.message?.content;
     if (!content) throw new Error("The analysis provider returned no content.");
-    const parsed = aiAnalysisSchema.safeParse(JSON.parse(content));
-    if (!parsed.success) throw new Error("The analysis provider returned an invalid response.");
-    return Response.json({ analysis: parsed.data });
+    const parsed = parseAiAnalysis(content);
+    return Response.json({ analysis: parsed });
   } catch (error) {
     console.error("Z.ai analysis failed", error);
     return Response.json(
