@@ -164,9 +164,10 @@ function seedCases(): CaseRecord[] {
         item.id,
       ),
       verification: [
-        { item: "Observation details reviewed", checked: reviewed },
-        { item: "Location and time independently checked", checked: reviewed },
-        { item: "Supporting evidence reviewed", checked: reviewed },
+        { item: "Report and photo (if provided) are consistent", checked: reviewed },
+        { item: "Location is plausible and time is coherent", checked: reviewed },
+        { item: "Weather context and any source disagreement reviewed", checked: reviewed },
+        { item: "Duplicate and nearby repeat reports checked", checked: reviewed },
       ],
       ...(status === "rejected" ? { verificationNote: "DEMO: Example rejection reason; no real case was reviewed." } : {}),
       ...(notice ? { notice } : {}),
