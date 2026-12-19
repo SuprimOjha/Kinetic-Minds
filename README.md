@@ -2,7 +2,7 @@
 
 # KINETIC TRACE
 <picture>
-  <img src="Kinetic Minds Orbital Logo.png" alt="Kinetic Minds" width="720" />
+  <img src="assets/Kinetic Minds Orbital Logo.png" alt="Kinetic Minds" width="720" />
 </picture>
 
 ### Observe. Report. Protect.
