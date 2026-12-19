@@ -8,9 +8,9 @@ const colors: Record<CaseRecord["extraction"]["source_category"], string> = {
   smoke: "#dc2626",
   dust: "#d97706",
   odour: "#7c3aed",
-  water_discolouration: "#2563eb",
+  water_discolouration: "#0066cc",
   dumping_burning: "#92400e",
-  unclear: "#64748b",
+  unclear: "#7a7a7a",
 };
 
 export default function DashboardMap({ reports }: { reports: CaseRecord[] }) {
@@ -26,16 +26,22 @@ export default function DashboardMap({ reports }: { reports: CaseRecord[] }) {
             key={report.id}
             center={[report.latitude, report.longitude]}
             radius={8}
-            pathOptions={{ color: "#fff", weight: 1.5, fillColor: colors[report.extraction.source_category], fillOpacity: 0.9 }}
+            pathOptions={{
+              color: "#ffffff",
+              weight: 1.5,
+              fillColor: colors[report.extraction.source_category],
+              fillOpacity: 0.9,
+            }}
           >
             <Popup>
-              <strong>{report.title}</strong><br />
-              <span>{report.place} · {report.status}</span><br />
-              <small>{report.isDemo ? "DEMO DATA — unverified" : "Community report — unverified"}</small>
+              <strong>{report.title}</strong>
+              <br />
+              <span>{report.extraction.source_category.replaceAll("_", " ")}</span>
+              <br />
+              <small>{report.place}</small>
             </Popup>
           </CircleMarker>
         ))}
-        {reports.length === 0 && <></>}
       </MapContainer>
     </div>
   );

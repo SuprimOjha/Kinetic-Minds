@@ -29,7 +29,7 @@ export default function LocationPicker({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <ClickToSet onPick={onPick} />
-        <CircleMarker center={[latitude, longitude]} radius={9} pathOptions={{ color: "#fff", weight: 2, fillColor: "#087b50", fillOpacity: 0.9 }} />
+        <CircleMarker center={[latitude, longitude]} radius={9} pathOptions={{ color: "#fff", weight: 2, fillColor: "#0066cc", fillOpacity: 0.9 }} />
       </MapContainer>
     </div>
   );

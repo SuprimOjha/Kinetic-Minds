@@ -45,9 +45,9 @@ export default function CaseEvidenceMap({ record }: { record: CaseRecord }) {
         {windEndpoint && windIcon && <><Polyline positions={[origin, windEndpoint]} pathOptions={{ color: "#2563eb", weight: 3, opacity: 0.8 }} /><Marker position={windEndpoint} icon={windIcon}><Popup>Modelled wind travel direction · {(windTravelBearing ?? 0).toFixed(0)}°{record.weather.forecast?.simulated ? " · SIMULATED" : ""}</Popup></Marker></>}
         {record.candidates.map((candidate: Candidate) => (
           <Fragment key={candidate.industryId}>
-            <Polyline positions={[origin, [candidate.latitude, candidate.longitude]]} pathOptions={{ color: "#0f766e", opacity: 0.55, dashArray: "5 7" }} />
-            <CircleMarker center={[candidate.latitude, candidate.longitude]} radius={9} pathOptions={{ color: "#fff", weight: 2, fillColor: "#0f766e", fillOpacity: 0.85 }}>
-              <Popup>{candidate.name} · candidate zone only · {(candidate.probability * 100).toFixed(0)}% relative share</Popup>
+            <Polyline positions={[origin, [candidate.latitude, candidate.longitude]]} pathOptions={{ color: "#0066cc", opacity: 0.65, dashArray: "5 7" }} />
+            <CircleMarker center={[candidate.latitude, candidate.longitude]} radius={9} pathOptions={{ color: "#fff", weight: 2, fillColor: "#0066cc", fillOpacity: 0.9 }}>
+              <Popup>{candidate.name} · {(candidate.probability * 100).toFixed(0)}%</Popup>
             </CircleMarker>
           </Fragment>
         ))}

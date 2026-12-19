@@ -1,33 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
 import type { CaseRecord } from "@/lib/models";
 
-const DashboardMap = dynamic<{ reports: CaseRecord[] }>(
-  () => import("@/components/DashboardMap"),
-  {
-    ssr: false,
-    loading: () => <div className="map-container animate-pulse bg-slate-100" aria-label="Loading environmental map" />,
-  },
-);
+const DashboardMap = dynamic(() => import("@/components/DashboardMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="map-container flex items-center justify-center bg-[#f5f5f7]">
+      <p className="type-caption text-[#7a7a7a]">Loading environmental map…</p>
+    </div>
+  ),
+});
 
-export default function DashboardMapLoader() {
-  const [reports, setReports] = useState<CaseRecord[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/cases", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Could not load dashboard map reports.");
-        const data = await response.json() as { cases: CaseRecord[] };
-        if (active) setReports(data.cases);
-      })
-      .catch((error: unknown) => {
-        if (active) console.error(error);
-      });
-    return () => { active = false; };
-  }, []);
-
+export default function DashboardMapLoader({ reports = [] }: { reports?: CaseRecord[] }) {
   return <DashboardMap reports={reports} />;
 }

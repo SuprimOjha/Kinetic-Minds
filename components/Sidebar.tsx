@@ -1,64 +1,170 @@
 "use client";
 
+import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, ClipboardList, FileText, LayoutDashboard, ShieldCheck, Map, TraceMark } from "@/components/icons";
+import { Menu, Search, X } from "@/components/icons";
 
 const navigation = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard, mobileLabel: "Home" },
-  { label: "Reports", href: "/reports", icon: FileText, mobileLabel: "Report" },
-  { label: "Map", href: "/map", icon: Map, mobileLabel: "Map" },
-  { label: "Cases", href: "/cases", icon: Activity, mobileLabel: "Cases" },
-  { label: "Ledger", href: "/ledger", icon: ClipboardList, mobileLabel: "Ledger" },
+  { label: "Overview", href: "/" },
+  { label: "Reports", href: "/reports" },
+  { label: "Map", href: "/map" },
+  { label: "Cases", href: "/cases" },
+  { label: "Ledger", href: "/ledger" },
+  { label: "About", href: "/about" },
+  { label: "Officer", href: "/admin" },
 ];
 
-export default function Sidebar() {
+const sectionTitles: { prefix: string; title: string }[] = [
+  { prefix: "/reports", title: "Reports" },
+  { prefix: "/map", title: "Environmental Map" },
+  { prefix: "/cases", title: "Cases" },
+  { prefix: "/ledger", title: "Compliance Ledger" },
+  { prefix: "/about", title: "About" },
+  { prefix: "/admin", title: "Officer Workspace" },
+];
+
+export default function Sidebar({ subNavTitle }: { subNavTitle?: string }) {
   const pathname = usePathname();
-  const isActive = (href: string) => href === "/" ? pathname === href : pathname.startsWith(href);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === href : pathname.startsWith(href);
+
+  const activeTitle =
+    subNavTitle ??
+    sectionTitles.find((entry) => pathname.startsWith(entry.prefix))?.title ??
+    "Kinetic Trace";
 
   return (
     <>
-      <header className="mobile-header">
-        <Link href="/" className="flex items-center gap-2" aria-label="Kinetic Trace dashboard">
-          <TraceMark size={25} className="text-emerald-400" />
-          <span className="type-body-strong text-white">Kinetic Trace</span>
-        </Link>
-        <Link href="/about" className={`mobile-about ${pathname === "/about" ? "text-emerald-300" : ""}`}>About</Link>
-      </header>
+      <nav className="global-nav" aria-label="Global navigation">
+        <div className="global-nav-inner">
+          <div className="hidden w-full items-center justify-between min-[834px]:flex">
+            <Link href="/" className="flex items-center py-1" aria-label="Kinetic Trace home">
+              <Image
+                src="/logo.png"
+                alt="Kinetic Trace"
+                width={1024}
+                height={451}
+                priority
+                className="h-6 w-auto object-contain"
+              />
+            </Link>
 
-      <aside className="sidebar">
-        <div className="flex items-center gap-3 px-4 py-5">
-          <TraceMark size={30} className="shrink-0 text-emerald-400" />
-          <div className="min-w-0">
-            <h1 className="type-tagline text-white">Kinetic Trace</h1>
-            <p className="mt-0.5 truncate type-fine-print text-slate-400">Environmental intelligence</p>
+            <div className="global-nav-links">
+              {navigation.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  className={`global-nav-link ${isActive(item.href) ? "global-nav-link-active" : ""}`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-4">
+              <Link
+                href="/cases"
+                aria-label="Search cases"
+                className="flex h-8 w-8 items-center justify-center text-[#cccccc] transition-colors hover:text-white"
+              >
+                <Search size={14} />
+              </Link>
+            </div>
+          </div>
+
+          <div className="flex w-full items-center justify-between min-[834px]:hidden">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              className="-ml-2 flex h-11 w-11 items-center justify-center text-white"
+            >
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+
+            <Link href="/" className="flex items-center justify-center" aria-label="Kinetic Trace home">
+              <Image
+                src="/brand-icon.png"
+                alt="Kinetic Trace"
+                width={414}
+                height={414}
+                priority
+                className="h-6 w-6 object-contain"
+              />
+            </Link>
+
+            <Link
+              href="/cases"
+              aria-label="Search cases"
+              className="-mr-2 flex h-11 w-11 items-center justify-center text-[#cccccc]"
+            >
+              <Search size={16} />
+            </Link>
           </div>
         </div>
-        <div className="px-4 pb-2 pt-5 type-micro-legal font-semibold uppercase tracking-wide text-slate-500">Workspace</div>
-        <nav className="space-y-1 px-2" aria-label="Primary navigation">
-          {navigation.map((item) => {
-            const Icon = item.icon;
-            return <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={`nav-link ${isActive(item.href) ? "nav-link-active" : ""}`}>
-              <Icon size={17} /><span>{item.label}</span>
-            </Link>;
-          })}
-          <Link href="/about" aria-current={pathname === "/about" ? "page" : undefined} className={`nav-link ${pathname === "/about" ? "nav-link-active" : ""}`}><ShieldCheck size={17} /><span>About</span></Link>
-          <Link href="/admin" aria-current={pathname.startsWith("/admin") ? "page" : undefined} className={`nav-link ${pathname.startsWith("/admin") ? "nav-link-active" : ""}`}><ShieldCheck size={17} /><span>Officer sign-in</span></Link>
-        </nav>
-        <div className="mt-auto border-t border-slate-800 px-4 py-4">
-          <p className="type-caption-strong text-white">Kinetic Minds</p>
-          <p className="mt-0.5 type-fine-print text-slate-500">Catalyst 2026 · DEMO</p>
-        </div>
-      </aside>
 
-      <nav className="mobile-tabs" aria-label="Primary navigation">
-        {navigation.map((item) => {
-          const Icon = item.icon;
-          return <Link key={item.href} href={item.href} aria-label={item.label} aria-current={isActive(item.href) ? "page" : undefined} className={`mobile-tab ${isActive(item.href) ? "mobile-tab-active" : ""}`}>
-            <Icon size={17} strokeWidth={1.7} /><span>{item.mobileLabel}</span>
-          </Link>;
-        })}
+        {menuOpen && (
+          <div className="border-t border-[#272729] bg-black px-6 pb-6 pt-3 min-[834px]:hidden">
+            <ul className="space-y-1">
+              {navigation.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className={`block type-dense-link ${isActive(item.href) ? "text-white" : "text-[#cccccc]"}`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </nav>
+
+      <div className="sub-nav-frosted">
+        <div className="sub-nav-inner">
+          <Link href={pathname} className="truncate type-tagline text-[#1d1d1f]">
+            {activeTitle}
+          </Link>
+
+          <div className="flex items-center gap-5">
+            <div className="hidden items-center gap-5 min-[736px]:flex">
+              <Link
+                href="/map"
+                className={`type-button-utility ${isActive("/map") ? "text-[#1d1d1f]" : "text-[#333333]"}`}
+              >
+                Map
+              </Link>
+              <Link
+                href="/cases"
+                className={`type-button-utility ${isActive("/cases") ? "text-[#1d1d1f]" : "text-[#333333]"}`}
+              >
+                Cases
+              </Link>
+              <Link
+                href="/admin"
+                className={`type-button-utility ${isActive("/admin") ? "text-[#1d1d1f]" : "text-[#333333]"}`}
+              >
+                Officer
+              </Link>
+            </div>
+
+            <Link
+              href="/reports"
+              className="inline-flex min-h-[32px] items-center justify-center rounded-full bg-[#0066cc] px-3.5 py-1.5 type-button-utility text-white transition-transform active:scale-95"
+            >
+              Submit report
+            </Link>
+          </div>
+        </div>
+      </div>
     </>
   );
 }

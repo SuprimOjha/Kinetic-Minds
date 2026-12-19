@@ -153,69 +153,190 @@ export default function AdminPage() {
 
   if (!officer) {
     return (
-      <main className="min-h-dvh bg-[#f7f9f8] px-4 py-6 sm:px-6">
+      <main className="min-h-dvh bg-[#f5f5f7] px-4 py-10 sm:px-6">
         <div className="mx-auto max-w-lg space-y-6">
-          <div><Link href="/" className="type-caption text-emerald-800 underline">← Back to Kinetic Trace</Link><p className="mt-5 type-caption font-semibold uppercase tracking-wide text-emerald-800">Kinetic Trace · Administration</p><h1 className="page-title mt-2 text-slate-900">Officer sign-in</h1><p className="mt-2 type-body text-slate-600">Only authenticated officer and admin profiles can review case evidence or approve notices.</p></div>
-          {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 type-body text-red-800">{error}</p>}
-          <form className="panel space-y-4" onSubmit={(event) => { event.preventDefault(); void signIn("/api/admin/login"); }}>
-            <label className="field"><span>Officer email</span><input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-            <label className="field"><span>Password</span><input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-            <button disabled={busy} className="primary-button w-full" type="submit">{busy ? "Signing in…" : "Sign in"}</button>
-          </form>
-          <div className="panel space-y-3">
-            <div><h2 className="type-tagline text-slate-900">Judge demonstration</h2><p className="mt-1 type-caption text-slate-500">Signs into the dedicated demo officer account configured on the server. This account can access demo records only.</p></div>
-            <button disabled={busy} onClick={() => void signIn("/api/admin/demo-login")} className="secondary-button w-full" type="button">{busy ? "Opening demo…" : "Open demo as officer"}</button>
+          <div>
+            <Link href="/" className="type-caption text-[#0066cc]">
+              ← Back to Kinetic Trace
+            </Link>
+            <h1 className="mt-4 type-display-lg text-[#1d1d1f]">Officer sign-in</h1>
+            <p className="mt-2 type-body text-[#333333]">
+              Authenticated officer profiles can review evidence and approve notices.
+            </p>
           </div>
-          <p className="type-fine-print leading-5 text-slate-500">The demo account is not created automatically. A Supabase Auth user and a matching profiles row with role=officer and is_demo=true must be configured by the project administrator.</p>
+          {error && (
+            <p role="alert" className="rounded-[11px] border border-red-200 bg-red-50 p-3 type-body text-red-700">
+              {error}
+            </p>
+          )}
+          <form
+            className="utility-card space-y-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void signIn("/api/admin/login");
+            }}
+          >
+            <label className="field">
+              <span>Officer email</span>
+              <input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            </label>
+            <label className="field">
+              <span>Password</span>
+              <input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+            </label>
+            <button disabled={busy} className="primary-button w-full" type="submit">
+              {busy ? "Signing in…" : "Sign in"}
+            </button>
+          </form>
+          <div className="utility-card space-y-3">
+            <div>
+              <h2 className="type-tagline text-[#1d1d1f]">Demonstration officer</h2>
+              <p className="mt-1 type-caption text-[#7a7a7a]">
+                Accesses demonstration records only.
+              </p>
+            </div>
+            <button disabled={busy} onClick={() => void signIn("/api/admin/demo-login")} className="secondary-button w-full" type="button">
+              {busy ? "Opening…" : "Open demo workspace"}
+            </button>
+          </div>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="min-h-dvh bg-[#f7f9f8]">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur sm:px-6">
+    <main className="min-h-dvh bg-[#f5f5f7]">
+      <header className="sticky top-0 z-20 border-b border-[#e0e0e0] bg-[#f5f5f7]/80 px-4 py-4 backdrop-blur-md sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div><Link href="/" className="type-caption text-emerald-800 underline">Kinetic Trace</Link><h1 className="type-tagline text-slate-900">Officer workspace</h1><p className="type-caption text-slate-500">{officer.displayName || officer.email} · {officer.role} {officer.isDemo && "· DEMO DATA ONLY"}</p></div>
-          <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setGuided((value) => !value); setStep(0); }} className="secondary-button">{guided ? "Close guided demo" : "Guided demo mode"}</button>{officer.role === "admin" && !officer.isDemo && <><button type="button" disabled={busy} onClick={() => void seedDemo()} className="secondary-button">Seed demo data</button><button type="button" disabled={busy} onClick={() => void resetDemo()} className="secondary-button">Reset demo data</button></>}<button type="button" disabled={busy} onClick={() => void signOut()} className="secondary-button">Sign out</button></div>
+          <div>
+            <Link href="/" className="type-caption text-[#0066cc]">
+              Kinetic Trace
+            </Link>
+            <h1 className="type-tagline text-[#1d1d1f]">Officer workspace</h1>
+            <p className="type-caption text-[#7a7a7a]">
+              {officer.displayName || officer.email} · {officer.role}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => { setGuided((value) => !value); setStep(0); }} className="pearl-button">
+              {guided ? "Close guide" : "Guided mode"}
+            </button>
+            {officer.role === "admin" && !officer.isDemo && (
+              <>
+                <button type="button" disabled={busy} onClick={() => void seedDemo()} className="pearl-button">
+                  Seed demo
+                </button>
+                <button type="button" disabled={busy} onClick={() => void resetDemo()} className="pearl-button">
+                  Reset demo
+                </button>
+              </>
+            )}
+            <button type="button" disabled={busy} onClick={() => void signOut()} className="secondary-button">
+              Sign out
+            </button>
+          </div>
         </div>
       </header>
-      <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-        {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 type-body text-red-800">{error}</p>}
-        {guided && <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="type-caption font-semibold text-emerald-900">GUIDED DEMO · STEP {step + 1} OF {demoSteps.length}</p><p className="mt-2 type-body text-emerald-950">{demoSteps[step]}</p></div><div className="flex gap-2"><button type="button" className="secondary-button" onClick={() => setStep((value) => Math.max(0, value - 1))} disabled={step === 0}>Previous</button><button type="button" className="primary-button" onClick={() => setStep((value) => value === demoSteps.length - 1 ? 0 : value + 1)}>{step === demoSteps.length - 1 ? "Restart" : "Next step"}</button></div></div></section>}
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="stat-card"><p className="type-caption text-slate-500">Visible cases</p><p className="mt-2 type-display-md tabular-nums text-slate-900">{cases.length}</p></div>
-          <div className="stat-card"><p className="type-caption text-slate-500">Hotspot cases</p><p className="mt-2 type-display-md tabular-nums text-slate-900">{cases.filter((item) => item.cluster.isHotspot).length}</p></div>
-          <div className="stat-card"><p className="type-caption text-slate-500">Approved notices</p><p className="mt-2 type-display-md tabular-nums text-slate-900">{funnel.find((item) => item.key === "approved")?.count ?? 0}</p></div>
-          <div className="stat-card"><p className="type-caption text-slate-500">Median report-to-approval</p><p className="mt-2 type-display-md tabular-nums text-slate-900">{medianApprovalHours === null ? "—" : `${medianApprovalHours.toFixed(1)} h`}</p></div>
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+        {error && (
+          <p role="alert" className="rounded-[11px] border border-red-200 bg-red-50 p-3 type-body text-red-700">
+            {error}
+          </p>
+        )}
+        {guided && (
+          <section className="utility-card">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="type-caption-strong text-[#0066cc]">
+                  Step {step + 1} of {demoSteps.length}
+                </p>
+                <p className="mt-2 type-body text-[#1d1d1f]">{demoSteps[step]}</p>
+              </div>
+              <div className="flex gap-2">
+                <button type="button" className="pearl-button" onClick={() => setStep((value) => Math.max(0, value - 1))} disabled={step === 0}>
+                  Previous
+                </button>
+                <button type="button" className="primary-button" onClick={() => setStep((value) => (value === demoSteps.length - 1 ? 0 : value + 1))}>
+                  {step === demoSteps.length - 1 ? "Restart" : "Next"}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="utility-card"><p className="type-caption text-[#7a7a7a]">Visible cases</p><p className="mt-2 type-display-md numeric-link text-[#1d1d1f]">{cases.length}</p></div>
+          <div className="utility-card"><p className="type-caption text-[#7a7a7a]">Hotspot cases</p><p className="mt-2 type-display-md numeric-link text-[#1d1d1f]">{cases.filter((item) => item.cluster.isHotspot).length}</p></div>
+          <div className="utility-card"><p className="type-caption text-[#7a7a7a]">Approved notices</p><p className="mt-2 type-display-md numeric-link text-[#1d1d1f]">{funnel.find((item) => item.key === "approved")?.count ?? 0}</p></div>
+          <div className="utility-card"><p className="type-caption text-[#7a7a7a]">Median approval</p><p className="mt-2 type-display-md numeric-link text-[#1d1d1f]">{medianApprovalHours === null ? "—" : `${medianApprovalHours.toFixed(1)} h`}</p></div>
         </section>
         <section className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
-          <div className="panel space-y-4">
-            <div><h2 className="type-tagline text-slate-900">Case queue</h2><p className="mt-1 type-caption text-slate-500">Sorted by repeat-report count, recency and extraction confidence. Candidate zones are not findings.</p>{officer.isDemo && <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 type-caption text-amber-900">You are signed in with a demo officer account. Demo accounts intentionally show demo records only, so newly submitted resident reports will not appear here. Sign out and use a non-demo officer account (profiles.is_demo = false) to review real submissions.</p>}</div>
+          <div className="utility-card space-y-4">
+            <h2 className="type-tagline text-[#1d1d1f]">Case queue</h2>
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="field"><span>Search</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Case ID or place" /></label>
               <label className="field"><span>Status</span><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All statuses</option>{funnel.map((item) => <option key={item.key} value={item.key}>{item.key}</option>)}</select></label>
               <label className="field"><span>Authority</span><select value={authority} onChange={(event) => setAuthority(event.target.value)}><option value="all">All authorities</option>{authorities.map((item) => <option key={item}>{item}</option>)}</select></label>
             </div>
-            <div className="divide-y divide-slate-100">
-              {filtered.map((item) => <article key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="type-caption font-semibold text-slate-900">{item.id}</span><span className="category-pill">{item.status}</span>{item.isDemo && <span className="demo-badge">DEMO</span>}</div><p className="mt-1 type-body-strong text-slate-800">{item.title}</p><p className="mt-1 type-caption text-slate-500">{item.place} · {item.authority?.name ?? "Authority not assigned"} · {item.cluster.count} nearby reports</p></div><Link className="secondary-button" href={`/cases/${encodeURIComponent(item.id)}`}>Review case</Link></article>)}
-              {filtered.length === 0 && <p className="py-8 text-center type-body text-slate-500">No cases match these filters.</p>}
+            <div className="divide-y divide-[#e0e0e0]">
+              {filtered.map((item) => (
+                <article key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="type-caption-strong numeric-link text-[#0066cc]">{item.id}</span>
+                      <span className="category-pill">{item.status}</span>
+                    </div>
+                    <p className="mt-1 type-body-strong text-[#1d1d1f]">{item.title}</p>
+                    <p className="mt-1 type-caption text-[#7a7a7a]">{item.place} · {item.authority?.name ?? "Unassigned"} · {item.cluster.count} nearby</p>
+                  </div>
+                  <Link className="secondary-button" href={`/cases/${encodeURIComponent(item.id)}`}>Review</Link>
+                </article>
+              ))}
+              {filtered.length === 0 && <p className="py-8 text-center type-body text-[#7a7a7a]">No matching cases.</p>}
             </div>
           </div>
           <div className="space-y-6">
-            <section className="panel"><h2 className="type-tagline text-slate-900">Status funnel</h2><div className="mt-4 space-y-3">{funnel.map((item) => <div key={item.key}><div className="flex justify-between gap-3 type-caption"><span className="capitalize text-slate-700">{item.key}</span><strong className="tabular-nums text-slate-900">{item.count}</strong></div><div className="mt-1 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-emerald-600" style={{ width: `${cases.length ? item.count / cases.length * 100 : 0}%` }} /></div></div>)}</div></section>
-            <section className="panel"><h2 className="type-tagline text-slate-900">Cases by authority</h2><div className="mt-3 space-y-2">{authorityCounts.map((item) => <div key={item.name} className="flex justify-between gap-3 type-caption"><span className="text-slate-600">{item.name}</span><strong className="tabular-nums text-slate-900">{item.count}</strong></div>)}{authorityCounts.length === 0 && <p className="type-caption text-slate-500">No authority data available.</p>}</div></section>
-            <section className="panel"><h2 className="type-tagline text-slate-900">Repeat-report hotspots</h2><div className="mt-3 space-y-3">{hotspots.map((item) => <Link key={item.id} href={`/cases/${encodeURIComponent(item.id)}`} className="block rounded-lg border border-slate-200 p-3"><p className="type-caption-strong text-slate-900">{item.place}</p><p className="mt-1 type-caption text-slate-500">{item.cluster.count} reports · 500 m / 6 h window</p></Link>)}{hotspots.length === 0 && <p className="type-caption text-slate-500">No repeat-report hotspots in the visible dataset.</p>}</div></section>
+            <section className="utility-card">
+              <h2 className="type-tagline text-[#1d1d1f]">Status funnel</h2>
+              <div className="mt-4 space-y-3">
+                {funnel.map((item) => (
+                  <div key={item.key}>
+                    <div className="flex justify-between gap-3 type-caption">
+                      <span className="capitalize text-[#333333]">{item.key}</span>
+                      <strong className="numeric-link text-[#1d1d1f]">{item.count}</strong>
+                    </div>
+                    <div className="mt-1 h-1.5 rounded-full bg-[#f5f5f7]">
+                      <div className="h-1.5 rounded-full bg-[#0066cc]" style={{ width: `${cases.length ? (item.count / cases.length) * 100 : 0}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section className="utility-card">
+              <h2 className="type-tagline text-[#1d1d1f]">By authority</h2>
+              <div className="mt-3 space-y-2">
+                {authorityCounts.map((item) => (
+                  <div key={item.name} className="flex justify-between gap-3 type-caption">
+                    <span className="text-[#333333]">{item.name}</span>
+                    <strong className="numeric-link text-[#1d1d1f]">{item.count}</strong>
+                  </div>
+                ))}
+                {authorityCounts.length === 0 && <p className="type-caption text-[#7a7a7a]">No authority data.</p>}
+              </div>
+            </section>
+            <section className="utility-card">
+              <h2 className="type-tagline text-[#1d1d1f]">Hotspots</h2>
+              <div className="mt-3 space-y-3">
+                {hotspots.map((item) => (
+                  <Link key={item.id} href={`/cases/${encodeURIComponent(item.id)}`} className="block rounded-[11px] border border-[#e0e0e0] p-3">
+                    <p className="type-caption-strong text-[#1d1d1f]">{item.place}</p>
+                    <p className="mt-1 type-caption text-[#7a7a7a]">{item.cluster.count} reports</p>
+                  </Link>
+                ))}
+                {hotspots.length === 0 && <p className="type-caption text-[#7a7a7a]">No hotspots.</p>}
+              </div>
+            </section>
           </div>
         </section>
-        <section className="panel">
-          <h2 className="type-tagline text-slate-900">Before vs after</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div className="rounded-lg border border-slate-200 p-4"><p className="type-caption font-semibold uppercase text-slate-500">Ordinary complaint</p><ul className="mt-3 list-inside list-disc space-y-2 type-body text-slate-600"><li>Free-text report with details spread across channels.</li><li>Location, time and supporting material may be incomplete.</li><li>No consistent weather context or repeat-report grouping.</li><li>Follow-up and decision history can be difficult to track.</li></ul></div>
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-4"><p className="type-caption font-semibold uppercase text-emerald-800">Kinetic Trace case file</p><ul className="mt-3 list-inside list-disc space-y-2 type-body text-slate-700"><li>Structured report with optional photo, time and location.</li><li>AI-assisted extraction with explicit simulation labels.</li><li>Model weather context and deterministic candidate-zone ranking.</li><li>Officer verification, recorded approval and public-safe tracking.</li></ul></div>
-          </div>
-        </section>
-        <p className="type-fine-print leading-5 text-slate-500">Analytics are calculated from the cases visible to this signed-in officer. Demo officers are restricted to demo records. This dashboard does not represent verified pollution measurements or legal findings.</p>
       </div>
     </main>
   );

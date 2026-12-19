@@ -1,7 +1,32 @@
 import type { ReactNode, SVGProps } from "react";
 
 export type IconProps = SVGProps<SVGSVGElement> & { size?: number; strokeWidth?: number };
-type IconName = "activity" | "alert-triangle" | "arrow-left" | "arrow-up-right" | "camera" | "check" | "check-circle-2" | "clipboard-list" | "file-down" | "file-text" | "layout-dashboard" | "leaf" | "loader-circle" | "map" | "map-pin" | "mic" | "plus" | "scale" | "search" | "send" | "shield-check" | "wind" | "x";
+type IconName =
+  | "activity"
+  | "alert-triangle"
+  | "arrow-left"
+  | "arrow-up-right"
+  | "camera"
+  | "check"
+  | "check-circle-2"
+  | "chevron-right"
+  | "clipboard-list"
+  | "file-down"
+  | "file-text"
+  | "layout-dashboard"
+  | "leaf"
+  | "loader-circle"
+  | "map"
+  | "map-pin"
+  | "menu"
+  | "mic"
+  | "plus"
+  | "scale"
+  | "search"
+  | "send"
+  | "shield-check"
+  | "wind"
+  | "x";
 
 const paths: Record<IconName, ReactNode> = {
   activity: <><path d="M3 12h4l3-8 4 16 3-8h4" /></>,
@@ -11,6 +36,7 @@ const paths: Record<IconName, ReactNode> = {
   camera: <><path d="M14 5 16 7h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h4l2-2Z" /><circle cx="12" cy="13" r="3" /></>,
   check: <path d="m5 12 4 4L19 6" />,
   "check-circle-2": <><circle cx="12" cy="12" r="9" /><path d="m8 12 2.5 2.5L16 9" /></>,
+  "chevron-right": <path d="m9 18 6-6-6-6" />,
   "clipboard-list": <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4.5h6V7H9zM9 11h6m-6 4h6" /></>,
   "file-down": <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6m-8 3v7m-3-3 3 3 3-3" /></>,
   "file-text": <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8m-8 4h8" /></>,
@@ -19,6 +45,7 @@ const paths: Record<IconName, ReactNode> = {
   "loader-circle": <><path d="M12 3a9 9 0 1 0 9 9" /></>,
   map: <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15" /></>,
   "map-pin": <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
+  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   mic: <><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8" /></>,
   plus: <path d="M12 5v14m-7-7h14" />,
   scale: <><path d="M12 3v18m-7 0h14M5 6h14M7 6l-4 7h8L7 6Zm10 0-4 7h8l-4-7Z" /></>,
@@ -31,7 +58,23 @@ const paths: Record<IconName, ReactNode> = {
 
 function makeIcon(name: IconName) {
   function Icon({ size = 18, strokeWidth = 1.6, ...props }: IconProps) {
-    return <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" focusable="false" {...props}>{paths[name]}</svg>;
+    return (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        focusable="false"
+        {...props}
+      >
+        {paths[name]}
+      </svg>
+    );
   }
   Icon.displayName = name;
   return Icon;
@@ -44,6 +87,7 @@ export const ArrowUpRight = makeIcon("arrow-up-right");
 export const Camera = makeIcon("camera");
 export const Check = makeIcon("check");
 export const CheckCircle2 = makeIcon("check-circle-2");
+export const ChevronRight = makeIcon("chevron-right");
 export const ClipboardList = makeIcon("clipboard-list");
 export const FileDown = makeIcon("file-down");
 export const FileText = makeIcon("file-text");
@@ -52,6 +96,7 @@ export const Leaf = makeIcon("leaf");
 export const LoaderCircle = makeIcon("loader-circle");
 export const Map = makeIcon("map");
 export const MapPin = makeIcon("map-pin");
+export const Menu = makeIcon("menu");
 export const Mic = makeIcon("mic");
 export const Plus = makeIcon("plus");
 export const Scale = makeIcon("scale");
@@ -62,9 +107,23 @@ export const Wind = makeIcon("wind");
 export const X = makeIcon("x");
 
 export function TraceMark({ size = 28, ...props }: IconProps) {
-  return <svg aria-hidden="true" viewBox="0 0 32 32" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" focusable="false" {...props}>
-    <path d="M3 22.5h7.2l4.2-13 4.1 13 3.1-8h7.4" />
-    <path d="M3 27h26" opacity=".45" />
-    <circle cx="27.5" cy="14.5" r="1.4" fill="currentColor" stroke="none" />
-  </svg>;
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 32 32"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      focusable="false"
+      {...props}
+    >
+      <path d="M3 22.5h7.2l4.2-13 4.1 13 3.1-8h7.4" />
+      <path d="M3 27h26" opacity=".45" />
+      <circle cx="27.5" cy="14.5" r="1.4" fill="currentColor" stroke="none" />
+    </svg>
+  );
 }
