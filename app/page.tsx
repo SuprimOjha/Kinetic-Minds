@@ -82,8 +82,7 @@ function WeatherCard() {
     fetch("/api/weather?lat=26.4525&lon=87.2718", { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error("weather unavailable");
-        return res.json(          </div>
-        );
+        return res.json();
       })
       .then((json: WeatherContext) => {
         setData(json);
@@ -413,3 +412,6 @@ export default function Dashboard() {
       >
         <Camera size={24} />
       </a>
+    </div>
+  );
+}

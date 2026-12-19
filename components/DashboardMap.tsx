@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -29,20 +28,6 @@ const reports = [
 ];
 
 export default function DashboardMap() {
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setReady(true);
-  }, []);
-
-  if (!ready) {
-    return (
-      <div className="flex h-[390px] items-center justify-center rounded-xl bg-slate-100 text-sm text-slate-500">
-        Loading map...
-      </div>
-    );
-  }
-
   return (
     <div className="map-container">
       <MapContainer

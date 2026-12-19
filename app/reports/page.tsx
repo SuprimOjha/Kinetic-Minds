@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { Camera, CheckCircle2, LoaderCircle, MapPin, Mic, Send } from "lucide-react";
 import PageShell from "@/components/PageShell";
 import type { CaseRecord } from "@/lib/models";
@@ -229,7 +230,7 @@ export default function ReportsPage() {
                 <button type="button" onClick={() => fileInput.current?.click()} className="secondary-button min-h-11"><Camera size={17} />{photo ? "Change photo" : "Camera / photos"}</button>
               </div>
               <input ref={fileInput} className="sr-only" type="file" accept="image/*" capture="environment" onChange={(event) => void pickPhoto(event.target.files?.[0])} />
-              {photo && <div className="mt-3 flex items-center gap-3"><img src={photo} alt="Compressed report preview" className="h-20 w-20 rounded-lg border border-slate-200 object-cover" /><div className="min-w-0"><p className="truncate text-sm font-medium text-slate-700">{photoLabel}</p><p className="text-xs text-emerald-700">Compressed and ready to submit</p><button type="button" onClick={() => { setPhoto(undefined); setPhotoLabel(""); }} className="mt-1 min-h-11 text-xs text-red-700">Remove photo</button></div></div>}
+              {photo && <div className="mt-3 flex items-center gap-3"><div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200"><Image unoptimized fill sizes="80px" src={photo} alt="Compressed report preview" className="object-cover" /></div><div className="min-w-0"><p className="truncate text-sm font-medium text-slate-700">{photoLabel}</p><p className="text-xs text-emerald-700">Compressed and ready to submit</p><button type="button" onClick={() => { setPhoto(undefined); setPhotoLabel(""); }} className="mt-1 min-h-11 text-xs text-red-700">Remove photo</button></div></div>}
             </div>
             <label className="field xl:col-span-2"><span>Observation time</span><input type="datetime-local" value={time} onChange={(event) => setTime(event.target.value)} required /></label>
             <div className="xl:col-span-2 rounded-lg border border-slate-200 p-4">

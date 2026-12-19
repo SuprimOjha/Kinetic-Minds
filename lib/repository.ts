@@ -56,7 +56,7 @@ function seedCases(): CaseRecord[] {
     id: string; title: string; text: string; latitude: number; longitude: number;
     place: string; time: string; category: string;
   }[];
-  return seed.map((item, index) => {
+  return seed.map((item) => {
     const extraction = demoExtraction(item);
     const upwind = rankUpwindCandidates(
       { latitude: item.latitude, longitude: item.longitude },
