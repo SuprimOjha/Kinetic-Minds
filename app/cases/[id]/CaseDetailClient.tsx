@@ -108,7 +108,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
         <div className="space-y-6">
           <section className="panel">
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="type-tagline text-slate-900">Photo and reported facts</h2>{record.extractionSimulated && <span className="simulated-badge">SIMULATED EXTRACTION</span>}</div>
-            {record.imageDataUrl && <div className="relative mt-4 h-80 w-full overflow-hidden rounded-lg border border-slate-200"><Image unoptimized fill sizes="(max-width: 1280px) 100vw, 600px" src={record.imageDataUrl} alt="Resident-submitted environmental observation" className="object-contain" /></div>}
+            {record.imageCloudinaryPublicId && <div className="relative mt-4 h-80 w-full overflow-hidden rounded-lg border border-slate-200"><Image unoptimized fill sizes="(max-width: 1280px) 100vw, 600px" src={`/api/cases/${encodeURIComponent(record.id)}/photo`} alt="Resident-submitted environmental observation" className="object-contain" /></div>}
             <blockquote className="mt-4 rounded-lg bg-slate-50 p-4 type-body text-slate-700">{record.text}</blockquote>
             <div className="mt-4 grid gap-3 type-body sm:grid-cols-2">
               <div><span className="detail-label">AI category</span><p className="capitalize">{record.extraction.source_category.replaceAll("_", " ")}</p></div>
