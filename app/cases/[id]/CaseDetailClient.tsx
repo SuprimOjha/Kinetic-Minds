@@ -29,7 +29,6 @@ export default function CaseDetailClient({ id }: { id: string }) {
   const [noticeEditing, setNoticeEditing] = useState(false);
   const [noticeNepali, setNoticeNepali] = useState("");
   const [noticeEnglish, setNoticeEnglish] = useState("");
-  const [approver, setApprover] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [canReview, setCanReview] = useState(false);
@@ -198,8 +197,8 @@ export default function CaseDetailClient({ id }: { id: string }) {
       {canReview && <div className="sticky-case-actions">
         {!record.notice && <button type="button" disabled={busy || record.status !== "verified"} onClick={() => void action("notice", "POST", {})} className="primary-button min-h-11 flex-1 justify-center">{busy ? "Preparing…" : "Draft notice"}</button>}
         {record.notice?.status === "draft" && <div className="flex w-full flex-wrap gap-2">
-          <input className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 type-body" aria-label="Approver name" value={approver} onChange={(event) => setApprover(event.target.value)} placeholder="Your name to approve" />
-          <button type="button" disabled={busy || approver.trim().length < 2} onClick={() => void action("approve", "POST", { approver })} className="primary-button min-h-11 flex-1 justify-center">{busy ? "Saving…" : "Approve notice"}</button>
+          <p className="flex-1 self-center type-caption text-slate-500">Approval will be attributed to your signed-in officer profile.</p>
+          <button type="button" disabled={busy} onClick={() => void action("approve", "POST", {})} className="primary-button min-h-11 flex-1 justify-center">{busy ? "Saving…" : "Approve notice"}</button>
         </div>}
         {record.notice?.status === "approved" && <p className="w-full text-center type-body-strong text-emerald-800">Approved by a human · Not externally submitted</p>}
       </div>}
