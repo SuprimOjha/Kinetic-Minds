@@ -21,7 +21,7 @@ export default function AboutPage() {
         <section className="utility-card">
           <h2 className="type-tagline">{t("about_purpose")}</h2>
           <p className="mt-3 type-body">
-            Kinetic Trace helps residents record environmental observations and
+            Kinetic Trace helps residents record environmental observations by clicking pics and
             helps reviewers organize evidence across the Sunsari–Morang corridor.
           </p>
         </section>
