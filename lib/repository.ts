@@ -37,29 +37,34 @@ const fixtureWeather: WeatherContext = {
 
 function supabaseConfig() {
   const url = process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  // Prefer the current Supabase secret key; retain support for legacy service_role JWTs.
+  const key = process.env.SUPABASE_SECRET_KEY?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
-  return { url: url.replace(/\/+$/, ""), key };
+  return { url: url.replace(/\\/+$/, ""), key, isLegacyJwt: key.startsWith("eyJ") };
 }
 
 function requireStorageConfiguration() {
   if (process.env.NETLIFY === "true" && !supabaseConfig()) {
-    throw new Error("Supabase storage is required on Netlify. Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
+    throw new Error("Supabase storage is required on Netlify. Configure SUPABASE_URL and SUPABASE_SECRET_KEY.");
   }
 }
 
 async function supabaseRequest<T>(pathAndQuery: string, init?: RequestInit): Promise<T> {
   const config = supabaseConfig();
   if (!config) throw new Error("Supabase is not configured.");
+  const headers: Record<string, string> = {
+    apikey: config.key,
+    "Content-Type": "application/json",
+    ...Object.fromEntries(new Headers(init?.headers).entries()),
+  };
+  // New sb_secret_ keys are API keys, not JWTs: send them as apikey only.
+  // Legacy service_role keys are JWTs and continue to work as Bearer tokens.
+  if (config.isLegacyJwt) headers.Authorization = `Bearer ${config.key}`;
+
   const response = await fetch(`${config.url}/rest/v1/${pathAndQuery}`, {
     ...init,
     cache: "no-store",
-    headers: {
-      apikey: config.key,
-      Authorization: `Bearer ${config.key}`,
-      "Content-Type": "application/json",
-      ...init?.headers,
-    },
+    headers,
   });
   const body = await response.text();
   if (!response.ok) {
@@ -73,7 +78,7 @@ function demoExtraction(seed: (typeof seedReports)[number]): Extraction {
   return {
     time: seed.time,
     place: seed.place,
-    symptoms: [seed.text.replace(/^DEMO:\s*/, "")],
+    symptoms: [seed.text.replace(/^DEMO:\\s*/, "")],
     plume_color: category === "smoke" ? "not specified" : null,
     plume_height_estimate: null,
     source_category: category,
