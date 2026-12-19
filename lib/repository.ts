@@ -282,3 +282,19 @@ export function makeFallbackExtraction(input: ReportInput): Extraction {
 }
 
 export const demoWeatherContext = fixtureWeather;
+export async function resetDemoCases(): Promise<number> {
+  const config = supabaseConfig();
+  if (config) {
+    const deleted = await supabaseRequest<{ id: string }[]>(
+      `${tableName}?is_demo=eq.true&select=id`,
+      { method: "DELETE", headers: { Prefer: "return=representation" } },
+    );
+    return deleted?.length ?? 0;
+  }
+
+  requireStorageConfiguration();
+  const records = await readLocalCases();
+  const retained = records.filter((record) => !record.isDemo);
+  await writeLocalCases(retained);
+  return records.length - retained.length;
+}
