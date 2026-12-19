@@ -1,6 +1,5 @@
 import { NextRequest } from "next/server";
 import industries from "@/data/industries.demo.json";
-import seedReports from "@/data/seed_reports.json";
 import { assignNearestAuthority } from "@/lib/authority";
 import { findNearbyCluster } from "@/lib/cluster";
 import { reportInputSchema, type CaseRecord, type ReportInput } from "@/lib/models";
@@ -87,21 +86,12 @@ export async function POST(request: NextRequest) {
     industryList,
   );
   const existingCases = await listCases();
-  const seeded = seedReports as { id: string; latitude: number; longitude: number; time: string }[];
-  const clusterReports = [
-    ...existingCases.map((item) => ({
+  const clusterReports = existingCases.map((item) => ({
       id: item.id,
       latitude: item.latitude,
       longitude: item.longitude,
       time: item.time,
-    })),
-    ...seeded.map((item) => ({
-      id: item.id,
-      latitude: item.latitude,
-      longitude: item.longitude,
-      time: item.time,
-    })),
-  ];
+    }));
   const cluster = findNearbyCluster(
     { latitude: input.latitude, longitude: input.longitude, time: input.time },
     clusterReports,
@@ -133,6 +123,7 @@ export async function POST(request: NextRequest) {
   const record = {
     ...input,
     title: input.text.slice(0, 90),
+    place: `${input.latitude.toFixed(5)}, ${input.longitude.toFixed(5)}`,
     status: "new" as const,
     createdAt: now,
     isDemo: extractionSimulated || weather.simulated || evidenceSummarySimulated,

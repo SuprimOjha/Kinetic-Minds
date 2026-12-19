@@ -43,22 +43,25 @@ const ledgerFacts = [
 ];
 
 type WeatherContext = {
-  forecast?: {
-    windSpeedKmh: number;
-    windFromDeg: number;
-    tempC: number;
-    humidity: number;
-    asOf: string;
+  forecast: null | {
+    windSpeedKmh?: number;
+    windDirectionDeg?: number;
+    temperatureC?: number;
+    humidityPct?: number;
+    observedAt: string;
     source: string;
+    simulated: boolean;
   };
-  nasaPower?: {
-    windSpeedMs: number;
-    windFromDeg: number;
-    precipMm: number;
-    date: string;
+  nasaPower: null | {
+    windSpeedKmh?: number;
+    windDirectionDeg?: number;
+    precipitationMm?: number;
+    observedAt: string;
     source: string;
+    simulated: boolean;
   };
-  simulated?: boolean;
+  simulated: boolean;
+  lowConfidence: boolean;
 };
 
 const COMPASS = [
@@ -129,15 +132,15 @@ function WeatherCard() {
                 Forecast model · {data.forecast.source}
               </p>
               <p className="mt-2 text-lg font-semibold text-slate-900">
-                {data.forecast.windSpeedKmh.toFixed(0)} km/h from{" "}
-                {compass(data.forecast.windFromDeg)}
+                {data.forecast.windSpeedKmh?.toFixed(0) ?? "—"} km/h from{" "}
+                {data.forecast.windDirectionDeg === undefined ? "—" : compass(data.forecast.windDirectionDeg)}
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                {data.forecast.tempC.toFixed(0)}°C · {data.forecast.humidity}%
+                {data.forecast.temperatureC?.toFixed(0) ?? "—"}°C · {data.forecast.humidityPct ?? "—"}%
                 humidity
               </p>
               <p className="mt-1 text-[11px] text-slate-400">
-                As of {data.forecast.asOf}
+                As of {data.forecast.observedAt}
               </p>
             </div>
           )}
@@ -148,14 +151,14 @@ function WeatherCard() {
                 Recent conditions · {data.nasaPower.source}
               </p>
               <p className="mt-2 text-lg font-semibold text-slate-900">
-                {data.nasaPower.windSpeedMs.toFixed(1)} m/s from{" "}
-                {compass(data.nasaPower.windFromDeg)}
+                {((data.nasaPower.windSpeedKmh ?? 0) / 3.6).toFixed(1)} m/s from{" "}
+                {data.nasaPower.windDirectionDeg === undefined ? "—" : compass(data.nasaPower.windDirectionDeg)}
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                Rain {data.nasaPower.precipMm.toFixed(1)} mm
+                Rain {data.nasaPower.precipitationMm?.toFixed(1) ?? "—"} mm
               </p>
               <p className="mt-1 text-[11px] text-slate-400">
-                Data date {data.nasaPower.date}
+                Data date {data.nasaPower.observedAt}
               </p>
             </div>
           )}
@@ -172,8 +175,27 @@ function WeatherCard() {
 }
 
 export default function Dashboard() {
+  const [caseCounts, setCaseCounts] = useState({ total: 24, underReview: 0, hotspots: 0, approved: 0 });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/cases", { signal: controller.signal }).then(async (response) => {
+      if (!response.ok) throw new Error("Could not load case counts.");
+      const data = await response.json() as { cases: { status: string; cluster: { isHotspot: boolean } }[] };
+      setCaseCounts({
+        total: data.cases.length,
+        underReview: data.cases.filter((item) => item.status === "new" || item.status === "verified").length,
+        hotspots: data.cases.filter((item) => item.cluster.isHotspot).length,
+        approved: data.cases.filter((item) => item.status === "approved").length,
+      });
+    }).catch((error: unknown) => {
+      if (error instanceof Error && error.name !== "AbortError") console.error(error);
+    });
+    return () => controller.abort();
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#f7f9f8]">
+    <div className="min-h-dvh bg-[#f7f9f8]">
       <Sidebar />
 
       <main className="dashboard-main pb-28 lg:pb-8">
@@ -217,29 +239,29 @@ export default function Dashboard() {
           <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               title="Community reports"
-              value="24"
-              description="Illustrative seeded reports"
+              value={String(caseCounts.total)}
+              description="Reports in this case register"
               icon={FileText}
               trend="Demonstration dataset"
             />
             <StatCard
               title="Cases under review"
-              value="08"
-              description="Illustrative case records"
+              value={String(caseCounts.underReview)}
+              description="New or human-verified"
               icon={Activity}
               trend="Not verified investigations"
             />
             <StatCard
               title="Evidence alerts"
-              value="12"
-              description="Illustrative evidence flags"
+              value={String(caseCounts.hotspots)}
+              description="Repeat-report clusters"
               icon={AlertTriangle}
               trend="Require human review"
             />
             <StatCard
               title="Notices approved"
-              value="03"
-              description="Illustrative workflow records"
+              value={String(caseCounts.approved)}
+              description="Human-approved drafts"
               icon={CheckCircle2}
               trend="Demo approvals only"
             />

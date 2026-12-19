@@ -3,26 +3,38 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import PageShell from "@/components/PageShell";
-import { demoReports } from "@/lib/demo-data";
-import type { CommunityReport } from "@/lib/models";
-import { loadReports } from "@/lib/storage";
+import type { CaseRecord } from "@/lib/models";
 
-const EnvironmentalMap = dynamic(() => import("@/components/EnvironmentalMap"), { ssr: false });
+const EnvironmentalMap = dynamic(() => import("@/components/EnvironmentalMap"), {
+  ssr: false,
+  loading: () => <div className="map-container flex items-center justify-center text-sm text-slate-500">Loading interactive map…</div>,
+});
 
 export default function MapPage() {
-  const [reports, setReports] = useState<CommunityReport[]>(demoReports);
-  useEffect(() => setReports(loadReports()), []);
+  const [reports, setReports] = useState<CaseRecord[]>([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch("/api/cases").then(async (response) => {
+      if (!response.ok) throw new Error("Could not load map reports.");
+      const data = await response.json() as { cases: CaseRecord[] };
+      setReports(data.cases);
+    }).catch(() => setError("Reports could not be loaded. Please retry."));
+  }, []);
+
   return (
-    <PageShell title="Environmental map" subtitle="Community observations and clearly marked candidate zones">
+    <PageShell title="Environmental map" subtitle="Sunsari–Morang · reports, repeat hotspots, and placeholder candidate zones">
       <section className="panel">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div><h2 className="font-semibold text-slate-900">Sunsari–Morang investigation view</h2><p className="mt-1 text-xs text-slate-500">Map locations are approximate; demo coordinates are not verified evidence.</p></div>
-          <span className="demo-badge">DEMO LOCATIONS</span>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div><h2 className="font-semibold text-slate-900">Community observations</h2><p className="mt-1 text-xs leading-5 text-slate-500">Tap a report for its summary. Demo source zones are placeholders, not actual factory locations.</p></div>
+          <span className="demo-badge">DEMO DATA</span>
         </div>
+        {error && <p role="alert" className="mb-3 text-sm text-red-700">{error}</p>}
         <EnvironmentalMap reports={reports} />
-        <div className="mt-4 grid gap-2 text-xs text-slate-600 sm:grid-cols-2 lg:grid-cols-5">
-          <span><i className="legend-dot bg-orange-500" /> Air</span><span><i className="legend-dot bg-blue-500" /> Water</span><span><i className="legend-dot bg-purple-500" /> Noise</span><span><i className="legend-dot bg-amber-700" /> Waste</span><span><i className="legend-dot bg-slate-500" /> Other</span>
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3 text-xs text-slate-600">
+          <span><i className="legend-dot bg-red-600" /> Smoke</span><span><i className="legend-dot bg-amber-600" /> Dust</span><span><i className="legend-dot bg-purple-600" /> Odour</span><span><i className="legend-dot bg-blue-600" /> Water</span><span><i className="legend-dot bg-teal-700" /> Demo candidate zone</span>
         </div>
+        <p className="mt-4 text-[11px] leading-5 text-slate-400">OpenStreetMap tiles © OpenStreetMap contributors. Map coordinates are approximate and must be independently checked.</p>
       </section>
     </PageShell>
   );
