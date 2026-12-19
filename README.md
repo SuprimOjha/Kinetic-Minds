@@ -1,15 +1,11 @@
 <div align="center">
   <p>
-    <img src="assets/Kinetic Minds Orbital Logo.png" alt="Kinetic Minds team logo" width="340" />
-    &nbsp;&nbsp;
-    <img src="assets/Kinetic Trace Futuristic Logo.png" alt="Kinetic Trace project logo" width="340" />
+    <img src="assets/KINETIC_TRACE_Orbital_Logo.png" alt="Kinetic Trace project logo" width="800" />
   </p>
 
   # Kinetic Trace
 
   ### Trace it. Prove it. Move it
-
-  **A community-driven environmental monitoring and anonymous pollution reporting platform.**
 
   **Catalyst 2026 Hackathon · Developed by Kinetic Minds**
 
@@ -19,6 +15,9 @@
   ![Privacy](https://img.shields.io/badge/Reporting-Anonymous-2E8B57?style=for-the-badge)
   ![Data](https://img.shields.io/badge/Data-Synthetic-lightgrey?style=for-the-badge)
 </div>
+<div align="center">
+
+      A community-driven environmental monitoring and anonymous pollution reporting platform.
 
 ---
 
@@ -180,3 +179,9 @@ GitHub Actions runs the same checks on pushes to the production-hardening branch
 The About page links to the World Bank's June 2025 Nepal air-pollution assessment and the University of Chicago EPIC AQLI 2025 Nepal fact sheet. These estimates concern air pollution from all sources, not factories alone.
 
 The compliance ledger attributes its three statements to The Rising Nepal article “Over 500 industries skip air, water tests”. The article body says “May 10” but does not print a year in the article text; the site masthead date is not treated as the article publication date.
+
+<div align="center">
+  <p>
+    <img src="assets/Kinetic Minds Orbital Logo.png" alt="Kinetic Minds team logo" width="800" />
+    &nbsp;&nbsp;
+  </p>
