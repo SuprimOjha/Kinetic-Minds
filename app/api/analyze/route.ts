@@ -132,20 +132,25 @@ export async function POST(request: NextRequest) {
   }
   const now = new Date().toISOString();
   const id = `KT-${randomUUID().slice(0, 8).toUpperCase()}`;
-  let imageStoragePath: string | undefined;
-  if (input.imageDataUrl && process.env.SUPABASE_URL && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)) {
+  let imageCloudinaryPublicId: string | undefined;
+  let imageCloudinaryFormat: "jpg" | "png" | "webp" | undefined;
+  if (input.imageDataUrl) {
     try {
-      imageStoragePath = await uploadReportPhoto(input.imageDataUrl, id);
+      const uploaded = await uploadReportPhoto(input.imageDataUrl, id);
+      imageCloudinaryPublicId = uploaded.publicId;
+      imageCloudinaryFormat = uploaded.format;
     } catch (error) {
-      console.error("Private report photo storage failed", error);
-      return Response.json({ error: "The photo could not be stored securely. Please retry without the photo or try again later." }, { status: 502 });
+      console.error("Cloudinary report photo storage failed", error);
+      return Response.json({ error: "The photo could not be stored securely. Please retry or try again later." }, { status: 502 });
     }
   }
   const record = {
     ...input,
     id,
-    imageDataUrl: imageStoragePath ? undefined : input.imageDataUrl,
-    imageStoragePath,
+    // Never persist photo bytes in Supabase JSONB; store only the Cloudinary asset reference.
+    imageDataUrl: undefined,
+    imageCloudinaryPublicId,
+    imageCloudinaryFormat,
     title: input.text.slice(0, 90),
     place: `${input.latitude.toFixed(5)}, ${input.longitude.toFixed(5)}`,
     status: "new" as const,

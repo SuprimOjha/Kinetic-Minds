@@ -94,7 +94,8 @@ export type Notice = {
 
 export type CaseRecord = ReportInput & {
   id: string;
-  imageStoragePath?: string;
+  imageCloudinaryPublicId?: string;
+  imageCloudinaryFormat?: "jpg" | "png" | "webp";
   title: string;
   place: string;
   status: (typeof investigationStatuses)[number];
