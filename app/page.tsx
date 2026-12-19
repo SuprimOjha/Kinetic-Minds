@@ -1,4 +1,7 @@
 
+"use client";
+
+import dynamic from "next/dynamic";
 import {
   Activity,
   FileText,
@@ -10,8 +13,49 @@ import {
 
 import Sidebar from "@/components/Sidebar";
 import StatCard from "@/components/StatCard";
-import DashboardMap from "@/components/DashboardMap";
 import ReportFeed from "@/components/ReportFeed";
+
+const DashboardMap = dynamic(
+  () => import("@/components/DashboardMap"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="map-container flex items-center justify-center">
+        <p className="text-sm text-slate-500">
+          Loading environmental map...
+        </p>
+      </div>
+    ),
+  }
+);
+
+const workflowSteps = [
+  {
+    number: "01",
+    title: "Community submission",
+    description: "Text, photograph and location",
+  },
+  {
+    number: "02",
+    title: "Evidence extraction",
+    description: "AI-assisted information structuring",
+  },
+  {
+    number: "03",
+    title: "Source analysis",
+    description: "Weather and geographic assessment",
+  },
+  {
+    number: "04",
+    title: "Human verification",
+    description: "Review evidence before action",
+  },
+  {
+    number: "05",
+    title: "Notice approval",
+    description: "Human-approved formal communication",
+  },
+];
 
 export default function Dashboard() {
   return (
@@ -22,11 +66,13 @@ export default function Dashboard() {
         <header className="flex flex-col gap-4 border-b border-slate-200 bg-white px-6 py-5 sm:flex-row sm:items-center sm:justify-between lg:px-9">
           <div>
             <p className="text-sm text-slate-500">
-              Kinetic Minds / Workspace
+              Kinetic Trace / Workspace
             </p>
+
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
               Environmental overview
             </h1>
+
             <p className="mt-1 text-sm text-slate-500">
               Monitor reports and environmental evidence across Koshi Province.
             </p>
@@ -44,6 +90,7 @@ export default function Dashboard() {
               <h2 className="font-semibold text-slate-900">
                 Workspace summary
               </h2>
+
               <p className="mt-1 text-sm text-slate-500">
                 Current demonstration environment
               </p>
@@ -95,6 +142,7 @@ export default function Dashboard() {
                   <h2 className="font-semibold text-slate-900">
                     Environmental report map
                   </h2>
+
                   <p className="mt-1 text-xs text-slate-500">
                     Illustrative report locations around Biratnagar
                   </p>
@@ -129,28 +177,23 @@ export default function Dashboard() {
               </h2>
 
               <p className="mt-1 text-xs text-slate-500">
-                How Gati Pramaan processes a community report.
+                How Kinetic Trace processes a community report.
               </p>
 
               <div className="mt-7 space-y-6">
-                {[
-                  ["01", "Community submission", "Text, photograph and location"],
-                  ["02", "Evidence extraction", "AI-assisted information structuring"],
-                  ["03", "Source analysis", "Weather and geographic assessment"],
-                  ["04", "Human verification", "Review evidence before action"],
-                  ["05", "Notice approval", "Human-approved formal communication"],
-                ].map(([number, title, description]) => (
-                  <div key={number} className="flex gap-4">
+                {workflowSteps.map((step) => (
+                  <div key={step.number} className="flex gap-4">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-xs font-semibold text-emerald-700">
-                      {number}
+                      {step.number}
                     </div>
 
                     <div>
                       <h3 className="text-sm font-medium text-slate-900">
-                        {title}
+                        {step.title}
                       </h3>
+
                       <p className="mt-1 text-xs leading-5 text-slate-500">
-                        {description}
+                        {step.description}
                       </p>
                     </div>
                   </div>
@@ -165,6 +208,7 @@ export default function Dashboard() {
                 <h2 className="font-semibold text-slate-900">
                   Recent community reports
                 </h2>
+
                 <p className="mt-1 text-xs text-slate-500">
                   Sample records for demonstrating the reporting workflow.
                 </p>
@@ -182,7 +226,7 @@ export default function Dashboard() {
           </section>
 
           <footer className="pb-5 text-center text-xs leading-5 text-slate-400">
-            Gati Pramaan · Built by Kinetic Minds · Catalyst 2026
+            Kinetic Trace · Built by Kinetic Minds · Catalyst 2026
             <br />
             Demonstration data is not verified environmental evidence.
           </footer>

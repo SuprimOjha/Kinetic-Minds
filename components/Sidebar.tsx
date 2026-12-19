@@ -33,7 +33,7 @@ export default function Sidebar() {
         </div>
         <div>
           <h1 className="text-lg font-bold tracking-tight text-white">
-            Gati Pramaan
+            Kinetic Trace
           </h1>
           <p className="text-xs text-slate-400">Environmental intelligence</p>
         </div>
