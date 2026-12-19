@@ -16,6 +16,7 @@ export default function MapPage() {
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("all");
   const [dateRange, setDateRange] = useState("all");
+  const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -29,14 +30,19 @@ export default function MapPage() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setNow(Date.now()), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const filtered = useMemo(() => {
-    const cutoff = dateRange === "7d" ? Date.now() - 7 * 24 * 60 * 60 * 1000
-      : dateRange === "30d" ? Date.now() - 30 * 24 * 60 * 60 * 1000
+    const cutoff = now === null ? null : dateRange === "7d" ? now - 7 * 24 * 60 * 60 * 1000
+      : dateRange === "30d" ? now - 30 * 24 * 60 * 60 * 1000
         : null;
     return reports.filter((report) => category === "all" || report.extraction.source_category === category)
       .filter((report) => status === "all" || report.status === status)
       .filter((report) => cutoff === null || new Date(report.time).getTime() >= cutoff);
-  }, [reports, category, status, dateRange]);
+  }, [reports, category, status, dateRange, now]);
 
   return (
     <PageShell title="Environmental map" subtitle="Sunsari–Morang · reports, repeat hotspots, and placeholder candidate zones">
