@@ -70,7 +70,7 @@ export default function Sidebar({ subNavTitle }: { subNavTitle?: string }) {
               <Link
                 href="/cases"
                 aria-label="Search cases"
-                className="flex h-8 w-8 items-center justify-center text-[#cccccc] transition-colors hover:text-white"
+                className="flex h-11 w-11 items-center justify-center text-[#cccccc] transition-colors hover:text-white"
               >
                 <Search size={14} />
               </Link>
@@ -138,19 +138,19 @@ export default function Sidebar({ subNavTitle }: { subNavTitle?: string }) {
             <div className="hidden items-center gap-5 min-[736px]:flex">
               <Link
                 href="/map"
-                className={`type-button-utility ${isActive("/map") ? "text-[#1d1d1f]" : "text-[#333333]"}`}
+                className={`inline-flex min-h-[44px] items-center type-button-utility ${isActive("/map") ? "text-[#1d1d1f]" : "text-[#333333]"}`}
               >
                 Map
               </Link>
               <Link
                 href="/cases"
-                className={`type-button-utility ${isActive("/cases") ? "text-[#1d1d1f]" : "text-[#333333]"}`}
+                className={`inline-flex min-h-[44px] items-center type-button-utility ${isActive("/cases") ? "text-[#1d1d1f]" : "text-[#333333]"}`}
               >
                 Cases
               </Link>
               <Link
                 href="/admin"
-                className={`type-button-utility ${isActive("/admin") ? "text-[#1d1d1f]" : "text-[#333333]"}`}
+                className={`inline-flex min-h-[44px] items-center type-button-utility ${isActive("/admin") ? "text-[#1d1d1f]" : "text-[#333333]"}`}
               >
                 Officer
               </Link>
@@ -158,7 +158,7 @@ export default function Sidebar({ subNavTitle }: { subNavTitle?: string }) {
 
             <Link
               href="/reports"
-              className="inline-flex min-h-[32px] items-center justify-center rounded-full bg-[#0066cc] px-3.5 py-1.5 type-button-utility text-white transition-transform active:scale-95"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#0066cc] px-3.5 py-1.5 type-button-utility text-white transition-transform active:scale-95"
             >
               Submit report
             </Link>
