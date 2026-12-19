@@ -1,9 +1,9 @@
-import type { ComponentType, SVGProps } from "react";
+import type { ReactNode, SVGProps } from "react";
 
 export type IconProps = SVGProps<SVGSVGElement> & { size?: number; strokeWidth?: number };
 type IconName = "activity" | "alert-triangle" | "arrow-left" | "arrow-up-right" | "camera" | "check" | "check-circle-2" | "clipboard-list" | "file-down" | "file-text" | "layout-dashboard" | "leaf" | "loader-circle" | "map" | "map-pin" | "mic" | "plus" | "scale" | "search" | "send" | "shield-check" | "wind" | "x";
 
-const paths: Record<IconName, React.ReactNode> = {
+const paths: Record<IconName, ReactNode> = {
   activity: <><path d="M3 12h4l3-8 4 16 3-8h4" /></>,
   "alert-triangle": <><path d="M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4m0 4h.01" /></>,
   "arrow-left": <><path d="m12 19-7-7 7-7M5 12h14" /></>,
@@ -60,3 +60,11 @@ export const Send = makeIcon("send");
 export const ShieldCheck = makeIcon("shield-check");
 export const Wind = makeIcon("wind");
 export const X = makeIcon("x");
+
+export function TraceMark({ size = 28, ...props }: IconProps) {
+  return <svg aria-hidden="true" viewBox="0 0 32 32" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" focusable="false" {...props}>
+    <path d="M3 22.5h7.2l4.2-13 4.1 13 3.1-8h7.4" />
+    <path d="M3 27h26" opacity=".45" />
+    <circle cx="27.5" cy="14.5" r="1.4" fill="currentColor" stroke="none" />
+  </svg>;
+}
