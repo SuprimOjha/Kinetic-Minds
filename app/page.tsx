@@ -27,14 +27,6 @@ const DashboardMap = dynamic(() => import("@/components/DashboardMap"), {
   ),
 });
 
-const workflowSteps = [
-  { number: "01", title: "Community submission", description: "Text, photo (camera) and location" },
-  { number: "02", title: "Image and evidence extraction", description: "Vision AI structures what the photo shows" },
-  { number: "03", title: "Weather and source analysis", description: "NASA POWER + forecast wind, upwind zone ranking" },
-  { number: "04", title: "Human verification", description: "Officer reviews evidence before action" },
-  { number: "05", title: "Notice approval", description: "Human-approved formal Nepali notice" },
-];
-
 const ledgerFacts = [
   "Duhabi Municipality sent notices requiring industries to run air and water tests.",
   "Itahari, Budhiganga, Biratnagar and Katahari had not taken mandatory measures at the time of the report.",
