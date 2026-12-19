@@ -91,7 +91,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
 
   if (loading) return <PageShell title="Loading case" subtitle="Loading report and evidence"><div className="panel type-body text-slate-500">Please wait…</div></PageShell>;
   if (!record) return <PageShell title="Case unavailable" subtitle="The case could not be opened"><div className="panel"><p role="alert" className="type-body text-red-700">{error || "Case not found."}</p><Link href="/cases" className="mt-4 inline-flex min-h-11 items-center gap-2 type-body text-emerald-700"><ArrowLeft size={16} />Back to cases</Link></div></PageShell>;
-  const verified = checklist.length === 3 && checklist.every((item) => item.checked) && verificationNote.trim().length >= 3;
+  const verified = checklist.length === 4 && checklist.every((item) => item.checked) && verificationNote.trim().length >= 3;
 
   return (
     <PageShell title={record.title} subtitle={`${record.id} · ${record.place}`}>
