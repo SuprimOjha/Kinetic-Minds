@@ -12,9 +12,16 @@
 
 body {
   margin: 0;
+  min-width: 360px;
+  overflow-x: hidden;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+.mobile-header,
+.mobile-tabs {
+  display: none;
 }
 
 .sidebar {
@@ -28,7 +35,7 @@ body {
 }
 
 .dashboard-main {
-  min-height: 100vh;
+  min-height: 100dvh;
   margin-left: 255px;
 }
 
@@ -196,35 +203,91 @@ body {
 
 @media (max-width: 900px) {
   .sidebar {
-    position: static;
-    width: 100%;
-  }
-
-  .sidebar nav {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  .sidebar > div:last-child {
     display: none;
+  }
+
+  .mobile-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    height: 56px;
+    align-items: center;
+    justify-content: space-between;
+    background: #101c18;
+    padding: 0 16px;
+  }
+
+  .mobile-about {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 8px;
+    color: #b7c3bd;
+    font-size: 13px;
   }
 
   .dashboard-main {
     margin-left: 0;
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-tabs {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1100;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    min-height: calc(64px + env(safe-area-inset-bottom));
+    border-top: 1px solid #dfe8e2;
+    background: rgb(255 255 255 / 97%);
+    padding: 4px 4px env(safe-area-inset-bottom);
+    box-shadow: 0 -4px 18px rgb(15 23 42 / 7%);
+  }
+
+  .mobile-tab {
+    display: flex;
+    min-width: 0;
+    min-height: 48px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 8px;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .mobile-tab-active {
+    color: #087b50;
   }
 }
 
 @media (max-width: 500px) {
-  .sidebar nav {
-    padding-bottom: 12px;
-  }
-
-  .nav-link {
-    padding: 9px;
-    font-size: 11px;
+  .panel,
+  .stat-card {
+    padding: 16px;
   }
 
   .map-container {
     height: 300px;
+  }
+}
+
+@media print {
+  .sidebar,
+  .mobile-header,
+  .mobile-tabs,
+  .sticky-case-actions,
+  button {
+    display: none !important;
+  }
+
+  .dashboard-main {
+    margin: 0;
+    padding: 0;
   }
 }

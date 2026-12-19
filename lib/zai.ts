@@ -84,8 +84,37 @@ export async function draftText(prompt: string): Promise<{ value: NoticeText; si
       simulated: true,
     };
   }
-  const value = await requestJson(system, prompt, schema, textModel);
-  return { value, simulated: false };
+  try {
+    const value = await requestJson(system, prompt, schema, textModel);
+    return { value, simulated: false };
+  } catch (error) {
+    console.error("Z.ai notice draft failed; using labelled notice fixture", error);
+    return {
+      value: {
+        nepali: "श्रीमान् सम्बन्धित अधिकारीज्यू, यस निवेदनसँग संलग्न समुदायको वातावरणीय अवलोकनलाई समीक्षा गरिदिनुहुन अनुरोध गर्दछौँ। उपलब्ध विवरण अप्रमाणित छन् र कुनै व्यक्ति वा उद्योगमाथि निष्कर्ष जनाउँदैनन्। आवश्यक ठानेमा स्थलगत निरीक्षण वा परीक्षण गरी उपयुक्त कदमबारे जानकारी दिनुहुन अनुरोध छ।",
+        english: "To the concerned authority, please review the attached community environmental observation. The information is unverified and does not make a finding about any person or industry. If appropriate, please consider an inspection or testing and advise on next steps.",
+      },
+      simulated: true,
+    };
+  }
+}
+
+export async function summarizeEvidence(prompt: string): Promise<{ summary: string; simulated: boolean }> {
+  const schema = z.object({ summary: z.string().min(20).max(900) });
+  const client = getClient();
+  if (!client) {
+    return {
+      summary: "SIMULATED: The resident reported an environmental observation. Weather and geographic context are model-based and uncertain; candidate zones are not findings. Independent review and corroborating evidence are required.",
+      simulated: true,
+    };
+  }
+  const value = await requestJson(
+    "Write a concise neutral evidence summary using only provided report, extracted observations, weather and geographic data. Clearly distinguish reported facts from modeled context. Never claim a source is responsible or add facts. Return JSON with one string field summary.",
+    prompt,
+    schema,
+    textModel,
+  );
+  return { summary: value.summary, simulated: false };
 }
 
 export function isZaiConfigured(): boolean {

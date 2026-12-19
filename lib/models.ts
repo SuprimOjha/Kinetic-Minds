@@ -85,6 +85,8 @@ export type Notice = {
 
 export type CaseRecord = ReportInput & {
   id: string;
+  title: string;
+  place: string;
   status: (typeof investigationStatuses)[number];
   createdAt: string;
   isDemo: boolean;

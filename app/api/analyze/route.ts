@@ -1,69 +1,157 @@
 import { NextRequest } from "next/server";
-import OpenAI from "openai";
-import { reportSchema } from "@/lib/models";
-import { parseAiAnalysis } from "@/lib/analysis";
+import industries from "@/data/industries.demo.json";
+import seedReports from "@/data/seed_reports.json";
+import { assignNearestAuthority } from "@/lib/authority";
+import { findNearbyCluster } from "@/lib/cluster";
+import { reportInputSchema, type CaseRecord, type ReportInput } from "@/lib/models";
+import { demoWeatherContext, listCases, makeFallbackExtraction, saveCase } from "@/lib/repository";
+import { rankUpwindCandidates } from "@/lib/upwind";
+import { analyzeImage, summarizeEvidence } from "@/lib/zai";
+import { getWeatherContext } from "@/lib/weather";
+
+const hits = new Map<string, { count: number; resetAt: number }>();
+const maxRequestChars = 8_000_000;
+
+function rateLimit(request: Request): boolean {
+  const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const now = Date.now();
+  const current = hits.get(address);
+  if (!current || current.resetAt < now) {
+    hits.set(address, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+  current.count += 1;
+  return current.count <= 5;
+}
+
+function followUpQuestions(fields: string[]): string[] {
+  const questionByField: Record<string, string> = {
+    time: "About what time did you observe this?",
+    place: "Where exactly did you observe this?",
+    symptoms: "What did you see, smell, or hear?",
+    plume_color: "If there was a plume, what colour was it?",
+    photo: "Can you attach a photo if it is safe to do so?",
+  };
+  return fields.map((field) => questionByField[field] ?? `Please provide more detail about: ${field}.`);
+}
 
 export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const report = reportSchema.safeParse(body);
-  if (!report.success) {
-    return Response.json(
-      { error: "Invalid report data.", details: report.error.flatten() },
-      { status: 400 },
-    );
-  }
-
-  const apiKey = process.env.ZAI_API_KEY;
-  if (!apiKey) {
-    return Response.json(
-      { error: "Z.ai analysis is not configured. Set ZAI_API_KEY on the server." },
-      { status: 503 },
-    );
-  }
-
+  if (!rateLimit(request)) return Response.json({ error: "Too many submissions. Please wait a minute and try again." }, { status: 429 });
+  const rawBody = await request.text();
+  if (rawBody.length > maxRequestChars) return Response.json({ error: "The compressed photo or report is too large. Please use a smaller photo." }, { status: 413 });
+  let json: unknown;
   try {
-    const client = new OpenAI({
-      apiKey,
-      baseURL: process.env.ZAI_BASE_URL ?? "https://api.z.ai/api/paas/v4",
-    });
-    const completion = await client.chat.completions.create({
-      model: process.env.ZAI_MODEL ?? "glm-4.5-flash",
-      temperature: 0.2,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content: "You analyze community environmental reports. Return only JSON matching the requested schema. Separate facts, observations, and speculation. Never invent measurements, coordinates, citations, or responsibility. Identify uncertainty and missing information. If unsure, say low confidence.",
-        },
-        {
-          role: "user",
-          content: JSON.stringify({
-            report: report.data,
-            requiredSchema: {
-              pollutionCategory: "air|water|noise|waste|other",
-              reportedObservations: "array",
-              potentialEnvironmentalConcerns: "array",
-              relevantLocationDetails: "array",
-              missingInformation: "array",
-              suggestedFollowUpQuestions: "array",
-              confidence: "low|medium|high",
-              uncertainty: "string",
-              bilingualSummary: { english: "string", nepali: "string" },
-            },
-          }),
-        },
-      ],
-    });
-
-    const content = completion.choices[0]?.message?.content;
-    if (!content) throw new Error("The analysis provider returned no content.");
-    const parsed = parseAiAnalysis(content);
-    return Response.json({ analysis: parsed });
-  } catch (error) {
-    console.error("Z.ai analysis failed", error);
-    return Response.json(
-      { error: "Analysis could not be completed. The report was not altered or submitted as verified." },
-      { status: 502 },
-    );
+    json = JSON.parse(rawBody);
+  } catch {
+    return Response.json({ error: "The report request was not valid JSON." }, { status: 400 });
   }
+  const parsed = reportInputSchema.safeParse(json);
+  if (!parsed.success) return Response.json({ error: "Please check the report details.", details: parsed.error.flatten() }, { status: 400 });
+  const input: ReportInput = parsed.data;
+  if (input.imageDataUrl && !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(input.imageDataUrl)) {
+    return Response.json({ error: "Upload a JPEG, PNG, or WebP photo." }, { status: 400 });
+  }
+
+  let extraction = makeFallbackExtraction(input);
+  let extractionSimulated = true;
+  try {
+    const analysis = await analyzeImage(input);
+    extraction = analysis.extraction;
+    extractionSimulated = analysis.simulated;
+  } catch (error) {
+    console.error("Vision extraction failed; using labelled fixture", error);
+  }
+  if (extraction.missing_fields.length > 0) {
+    return Response.json({
+      status: "follow_up",
+      extraction,
+      simulated: extractionSimulated,
+      questions: followUpQuestions(extraction.missing_fields),
+    });
+  }
+
+  let weather = demoWeatherContext;
+  try {
+    weather = await getWeatherContext(input.latitude, input.longitude, input.time);
+  } catch (error) {
+    console.error("Weather request failed; using labelled fixture", error);
+  }
+  const forecast = weather.forecast;
+  const windFrom = forecast?.windDirectionDeg ?? 315;
+  const windSpeed = forecast?.windSpeedKmh ?? 8;
+  const industryList = industries as { id: string; name: string; latitude: number; longitude: number }[];
+  const candidates = rankUpwindCandidates(
+    { latitude: input.latitude, longitude: input.longitude },
+    windFrom,
+    windSpeed,
+    industryList,
+  );
+  const existingCases = await listCases();
+  const seeded = seedReports as { id: string; latitude: number; longitude: number; time: string }[];
+  const clusterReports = [
+    ...existingCases.map((item) => ({
+      id: item.id,
+      latitude: item.latitude,
+      longitude: item.longitude,
+      time: item.time,
+    })),
+    ...seeded.map((item) => ({
+      id: item.id,
+      latitude: item.latitude,
+      longitude: item.longitude,
+      time: item.time,
+    })),
+  ];
+  const cluster = findNearbyCluster(
+    { latitude: input.latitude, longitude: input.longitude, time: input.time },
+    clusterReports,
+  );
+  const authority = assignNearestAuthority({ latitude: input.latitude, longitude: input.longitude });
+  const evidencePrompt = JSON.stringify({
+    report: { text: input.text, place: extraction.place, time: input.time, language: input.language },
+    extraction,
+    weather,
+    candidates: candidates.candidates.map((candidate) => ({
+      name: candidate.name,
+      probability: candidate.probability,
+      distanceKm: candidate.distanceKm,
+      label: "candidate zone only, not a finding",
+    })),
+    authority: authority?.name,
+    cluster,
+  });
+  let summary = "SIMULATED: The resident reported an environmental observation. Weather and geographic context are model-based and uncertain; candidate zones are not findings. Independent review and corroborating evidence are required.";
+  let evidenceSummarySimulated = true;
+  try {
+    const drafted = await summarizeEvidence(evidencePrompt);
+    summary = drafted.summary;
+    evidenceSummarySimulated = drafted.simulated;
+  } catch (error) {
+    console.error("Evidence summary failed; using labelled fixture", error);
+  }
+  const now = new Date().toISOString();
+  const record = {
+    ...input,
+    title: input.text.slice(0, 90),
+    status: "new" as const,
+    createdAt: now,
+    isDemo: extractionSimulated || weather.simulated || evidenceSummarySimulated,
+    extraction,
+    extractionSimulated,
+    evidenceSummary: summary,
+    evidenceSummarySimulated,
+    weather,
+    candidates: candidates.candidates,
+    candidateConfidence: weather.lowConfidence ? "low" as const : candidates.confidence,
+    authority,
+    cluster,
+    verification: [
+      { item: "Observation details reviewed", checked: false },
+      { item: "Location and time independently checked", checked: false },
+      { item: "Supporting evidence reviewed", checked: false },
+    ],
+    timeline: [{ status: "new", at: now, note: "Report received; human verification required." }],
+  } satisfies Omit<CaseRecord, "id">;
+  const saved = await saveCase(record);
+  return Response.json({ status: "created", case: saved }, { status: 201 });
 }
