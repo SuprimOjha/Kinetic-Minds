@@ -18,7 +18,7 @@ type Profile = {
   display_name: string | null;
 };
 
-function supabaseAuthConfig() {
+export function supabaseAuthConfig() {
   const url = process.env.SUPABASE_URL?.trim();
   const apiKey = process.env.SUPABASE_PUBLISHABLE_KEY?.trim()
     || process.env.SUPABASE_ANON_KEY?.trim()
@@ -39,7 +39,7 @@ function sessionToken(request: Request): string | null {
   }
 }
 
-async function profileForUser(user: SupabaseUser, accessToken: string, config: { url: string; apiKey: string }): Promise<Profile | null> {
+export async function profileForUser(user: SupabaseUser, accessToken: string, config: { url: string; apiKey: string }): Promise<Profile | null> {
   const query = new URLSearchParams({
     select: "id,role,authority_id,is_demo,display_name",
     id: `eq.${user.id}`,
