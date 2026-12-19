@@ -335,3 +335,25 @@ export async function resetDemoCases(): Promise<number> {
   await writeLocalCases(retained);
   return records.length - retained.length;
 }
+
+export async function seedDemoCases(): Promise<number> {
+  const seeds = seedCases();
+  if (supabaseConfig()) {
+    const inserted = await supabaseRequest<{ id: string }[]>(
+      `${tableName}?on_conflict=id`,
+      {
+        method: "POST",
+        headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+        body: JSON.stringify(seeds.map(toDatabaseRow)),
+      },
+    );
+    return inserted?.length ?? 0;
+  }
+
+  requireStorageConfiguration();
+  const existing = await readLocalCases();
+  const existingIds = new Set(existing.map((record) => record.id));
+  const missing = seeds.filter((record) => !existingIds.has(record.id));
+  if (missing.length > 0) await writeLocalCases([...missing, ...existing]);
+  return missing.length;
+}
