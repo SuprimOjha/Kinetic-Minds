@@ -7,7 +7,7 @@
 
   # Kinetic Trace
 
-  ### Observe. Report. Protect.
+  ### Trace it. Prove it. Move it
 
   **A community-driven environmental monitoring and anonymous pollution reporting platform.**
 
