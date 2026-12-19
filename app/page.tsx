@@ -173,7 +173,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-dvh bg-background">
-      <Sidebar subNavTitle={t("home_title")} />
+      <Sidebar />
 
       <main>
         <section className="tile-light">
@@ -262,10 +262,10 @@ export default function Dashboard() {
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-6">
               <Link
-                href="/ledger"
+                href="/cases"
                 className="inline-flex items-center gap-1 type-body text-skylink"
               >
-                {t("home_principle_ledger")} <ChevronRight size={16} />
+                {t("home_principle_cases")} <ChevronRight size={16} />
               </Link>
               <Link
                 href="/about"

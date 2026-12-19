@@ -10,16 +10,14 @@ const columns: { headingKey: DictKey; links: { labelKey: DictKey; href: string }
       { labelKey: "footer_overview", href: "/" },
       { labelKey: "footer_submit", href: "/reports" },
       { labelKey: "footer_map", href: "/map" },
-      { labelKey: "footer_stats", href: "/stats" },
-      { labelKey: "footer_officer", href: "/admin" },
     ],
   },
   {
     headingKey: "footer_evidence",
     links: [
       { labelKey: "footer_register", href: "/cases" },
-      { labelKey: "footer_ledger", href: "/ledger" },
       { labelKey: "footer_about", href: "/about" },
+      { labelKey: "footer_officer", href: "/admin" },
     ],
   },
 ];

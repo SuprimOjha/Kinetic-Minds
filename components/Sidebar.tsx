@@ -15,40 +15,16 @@ const navigation: { labelKey: DictKey; href: string }[] = [
   { labelKey: "nav_reports", href: "/reports" },
   { labelKey: "nav_map", href: "/map" },
   { labelKey: "nav_cases", href: "/cases" },
-  { labelKey: "nav_stats", href: "/stats" },
-  { labelKey: "nav_ledger", href: "/ledger" },
   { labelKey: "nav_about", href: "/about" },
-  { labelKey: "nav_officer", href: "/admin" },
 ];
 
-const sectionTitles: { prefix: string; titleKey: DictKey; fallback: string }[] = [
-  { prefix: "/reports", titleKey: "shell_reports_title", fallback: "Reports" },
-  { prefix: "/map", titleKey: "shell_map_title", fallback: "Environmental Map" },
-  { prefix: "/cases", titleKey: "shell_cases_title", fallback: "Cases" },
-  { prefix: "/stats", titleKey: "shell_stats_title", fallback: "Statistics" },
-  { prefix: "/ledger", titleKey: "shell_ledger_title", fallback: "Compliance Ledger" },
-  { prefix: "/about", titleKey: "shell_about_title", fallback: "About" },
-  { prefix: "/admin", titleKey: "shell_admin_title", fallback: "Officer Workspace" },
-];
-
-export default function Sidebar({ subNavTitle }: { subNavTitle?: string }) {
+export default function Sidebar() {
   const pathname = usePathname();
   const { t } = useUiLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === href : pathname.startsWith(href);
-
-  const activeTitle =
-    subNavTitle ??
-    (pathname === "/"
-      ? t("nav_overview")
-      : sectionTitles.find((entry) => pathname.startsWith(entry.prefix))
-        ? t(
-            sectionTitles.find((entry) => pathname.startsWith(entry.prefix))!
-              .titleKey,
-          )
-        : t("home_title"));
 
   return (
     <>
@@ -62,7 +38,7 @@ export default function Sidebar({ subNavTitle }: { subNavTitle?: string }) {
                 width={1024}
                 height={451}
                 priority
-                className="h-6 w-auto object-contain"
+                className="h-10 w-auto object-contain"
               />
             </Link>
 
@@ -87,7 +63,13 @@ export default function Sidebar({ subNavTitle }: { subNavTitle?: string }) {
                 aria-label={t("nav_search_cases")}
                 className="flex h-11 w-11 items-center justify-center text-white/60 transition-colors hover:text-white"
               >
-                <Search size={14} />
+                <Search size={16} />
+              </Link>
+              <Link
+                href="/reports"
+                className="ml-1 inline-flex h-10 items-center justify-center rounded-full bg-primary px-4 type-button-utility text-white transition-transform active:scale-95"
+              >
+                {t("nav_submit")}
               </Link>
             </div>
           </div>
@@ -110,7 +92,7 @@ export default function Sidebar({ subNavTitle }: { subNavTitle?: string }) {
                 width={414}
                 height={414}
                 priority
-                className="h-6 w-6 object-contain"
+                className="h-8 w-8 object-contain"
               />
             </Link>
 
@@ -147,44 +129,6 @@ export default function Sidebar({ subNavTitle }: { subNavTitle?: string }) {
           </div>
         )}
       </nav>
-
-      <div className="sub-nav-frosted">
-        <div className="sub-nav-inner">
-          <Link href={pathname} className="truncate type-tagline">
-            {activeTitle}
-          </Link>
-
-          <div className="flex items-center gap-5">
-            <div className="hidden items-center gap-5 min-[736px]:flex">
-              <Link
-                href="/map"
-                className={`inline-flex min-h-[44px] items-center type-button-utility ${isActive("/map") ? "text-ink" : "text-body"}`}
-              >
-                {t("subnav_map")}
-              </Link>
-              <Link
-                href="/cases"
-                className={`inline-flex min-h-[44px] items-center type-button-utility ${isActive("/cases") ? "text-ink" : "text-body"}`}
-              >
-                {t("subnav_cases")}
-              </Link>
-              <Link
-                href="/admin"
-                className={`inline-flex min-h-[44px] items-center type-button-utility ${isActive("/admin") ? "text-ink" : "text-body"}`}
-              >
-                {t("subnav_officer")}
-              </Link>
-            </div>
-
-            <Link
-              href="/reports"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary px-3.5 py-1.5 type-button-utility text-white transition-transform active:scale-95"
-            >
-              {t("nav_submit")}
-            </Link>
-          </div>
-        </div>
-      </div>
     </>
   );
 }

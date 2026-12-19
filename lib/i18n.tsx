@@ -15,18 +15,12 @@ const en = {
   nav_reports: "Reports",
   nav_map: "Map",
   nav_cases: "Cases",
-  nav_stats: "Stats",
-  nav_ledger: "Ledger",
   nav_about: "About",
-  nav_officer: "Officer",
   nav_submit: "Submit report",
   nav_search_cases: "Search cases",
   nav_home: "Kinetic Trace home",
   nav_open_menu: "Open menu",
   nav_close_menu: "Close menu",
-  subnav_map: "Map",
-  subnav_cases: "Cases",
-  subnav_officer: "Officer",
 
   // Home
   home_title: "Kinetic Trace",
@@ -66,19 +60,10 @@ const en = {
   home_principle_title: "Deterministic geometry. Human approval.",
   home_principle_body:
     "AI structures resident observations. Code computes wind bearings. Every notice requires officer approval.",
-  home_principle_ledger: "Compliance ledger",
+  home_principle_cases: "Track public cases",
   home_principle_about: "Method & safeguards",
   home_recent_title: "Recent reports",
   home_recent_cta: "View all",
-
-  // Page shell
-  shell_reports_title: "Reports",
-  shell_map_title: "Environmental Map",
-  shell_cases_title: "Cases",
-  shell_stats_title: "Statistics",
-  shell_ledger_title: "Compliance Ledger",
-  shell_about_title: "About",
-  shell_admin_title: "Officer Workspace",
 
   // Reports / submit
   report_title: "Submit report",
@@ -151,11 +136,6 @@ const en = {
   map_legend_water: "Water",
   map_legend_zone: "Candidate zone",
 
-  // Ledger
-  ledger_title: "Compliance ledger",
-  ledger_subtitle: "Reported public-interest context across Koshi Province",
-  ledger_facts: "Reported facts",
-
   // About
   about_title: "About",
   about_subtitle: "Civic environmental evidence workflow by Kinetic Minds",
@@ -164,26 +144,14 @@ const en = {
   about_method: "Method and safeguards",
   about_data: "Data",
 
-  // Stats
-  stats_title: "Statistics",
-  stats_subtitle: "Live public counters from the case register",
-  stats_heading_trend: "Reports, last 14 days",
-  stats_heading_categories: "By category",
-  stats_heading_authorities: "By authority",
-  stats_heading_hotspots: "Hotspots",
-  stats_median: "Median approval",
-  stats_hours: "h",
-
   // Footer
   footer_platform: "Platform",
   footer_evidence: "Evidence",
   footer_overview: "Overview",
   footer_submit: "Submit report",
   footer_map: "Environmental map",
-  footer_stats: "Statistics",
   footer_officer: "Officer sign-in",
   footer_register: "Case register",
-  footer_ledger: "Compliance ledger",
   footer_about: "Method & safeguards",
   footer_blurb:
     "Koshi Province environmental evidence workflow. Catalyst 2026.",
@@ -208,18 +176,12 @@ const ne: Record<DictKey, string> = {
   nav_reports: "रिपोर्ट",
   nav_map: "नक्सा",
   nav_cases: "मुद्दाहरू",
-  nav_stats: "तथ्याङ्क",
-  nav_ledger: "खाता",
   nav_about: "हाम्रोबारे",
-  nav_officer: "अधिकृत",
   nav_submit: "रिपोर्ट पेश गर्नुहोस्",
   nav_search_cases: "मुद्दा खोज्नुहोस्",
   nav_home: "Kinetic Trace गृहपृष्ठ",
   nav_open_menu: "मेनु खोल्नुहोस्",
   nav_close_menu: "मेनु बन्द गर्नुहोस्",
-  subnav_map: "नक्सा",
-  subnav_cases: "मुद्दाहरू",
-  subnav_officer: "अधिकृत",
 
   home_title: "Kinetic Trace",
   home_tagline: "कोशी प्रदेशका लागि वातावरणीय प्रमाण।",
@@ -258,18 +220,10 @@ const ne: Record<DictKey, string> = {
   home_principle_title: "निश्चित गणित। मानव स्वीकृति।",
   home_principle_body:
     "AI ले नागरिक अवलोकनलाई संरचित गर्छ। कोडले हावाको दिशा गणना गर्छ। हरेक सूचनामा अधिकृतको स्वीकृति आवश्यक हुन्छ।",
-  home_principle_ledger: "अनुपालना खाता",
+  home_principle_cases: "सार्वजनिक मुद्दा हेर्नुहोस्",
   home_principle_about: "विधि र सुरक्षा",
   home_recent_title: "हालका रिपोर्टहरू",
   home_recent_cta: "सबै हेर्नुहोस्",
-
-  shell_reports_title: "रिपोर्टहरू",
-  shell_map_title: "वातावरणीय नक्सा",
-  shell_cases_title: "मुद्दाहरू",
-  shell_stats_title: "तथ्याङ्क",
-  shell_ledger_title: "अनुपालना खाता",
-  shell_about_title: "हाम्रोबारे",
-  shell_admin_title: "अधिकृत कार्यक्षेत्र",
 
   report_title: "रिपोर्ट पेश गर्नुहोस्",
   report_subtitle: "के देख्नुभयो, कहिले र कहाँ भन्नुहोस्",
@@ -339,10 +293,6 @@ const ne: Record<DictKey, string> = {
   map_legend_water: "पानी",
   map_legend_zone: "सम्भावित क्षेत्र",
 
-  ledger_title: "अनुपालना खाता",
-  ledger_subtitle: "कोशी प्रदेशभरको सार्वजनिक-हित सन्दर्भ",
-  ledger_facts: "तथ्यहरू",
-
   about_title: "हाम्रोबारे",
   about_subtitle: "Kinetic Minds को नागरिक वातावरणीय प्रमाण प्रक्रिया",
   about_purpose: "उद्देश्य",
@@ -350,24 +300,13 @@ const ne: Record<DictKey, string> = {
   about_method: "विधि र सुरक्षा",
   about_data: "तथ्याङ्क",
 
-  stats_title: "तथ्याङ्क",
-  stats_subtitle: "मुद्दा दर्ताबाट प्रत्यक्ष सार्वजनिक गणना",
-  stats_heading_trend: "रिपोर्ट, गत १४ दिन",
-  stats_heading_categories: "वर्ग अनुसार",
-  stats_heading_authorities: "प्राधिकरण अनुसार",
-  stats_heading_hotspots: "हटस्पट",
-  stats_median: "औसत स्वीकृति",
-  stats_hours: "घण्टा",
-
   footer_platform: "प्लेटफर्म",
   footer_evidence: "प्रमाण",
   footer_overview: "गृहपृष्ठ",
   footer_submit: "रिपोर्ट पेश",
   footer_map: "वातावरणीय नक्सा",
-  footer_stats: "तथ्याङ्क",
   footer_officer: "अधिकृत लगइन",
   footer_register: "मुद्दा दर्ता",
-  footer_ledger: "अनुपालना खाता",
   footer_about: "विधि र सुरक्षा",
   footer_blurb: "कोशी प्रदेशको वातावरणीय प्रमाण प्रक्रिया। Catalyst 2026।",
   footer_legal: "Kinetic Trace · मानव-समीक्षित नागरिक वातावरणीय अभिलेख।",

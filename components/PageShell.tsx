@@ -21,7 +21,7 @@ export default function PageShell({
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <Sidebar subNavTitle={title} />
+      <Sidebar />
 
       <main>
         <section className="tile-light border-b border-hairline !py-12">
