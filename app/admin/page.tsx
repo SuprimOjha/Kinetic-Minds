@@ -45,8 +45,28 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    void loadWorkspace().catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Could not load the officer workspace."));
-  }, [loadWorkspace]);
+    let active = true;
+    Promise.all([
+      fetch("/api/admin/session", { cache: "no-store" }),
+      fetch("/api/cases", { cache: "no-store" }),
+    ]).then(async ([sessionResponse, casesResponse]) => {
+      const session = await sessionResponse.json() as { authenticated: boolean; officer: Officer | null };
+      if (!active) return;
+      if (!session.authenticated || !session.officer) {
+        setOfficer(null);
+        setCases([]);
+        return;
+      }
+      if (!casesResponse.ok) throw new Error("The case queue could not be loaded.");
+      const data = await casesResponse.json() as { cases: CaseRecord[] };
+      if (!active) return;
+      setOfficer(session.officer);
+      setCases(data.cases);
+    }).catch((reason: unknown) => {
+      if (active) setError(reason instanceof Error ? reason.message : "Could not load the officer workspace.");
+    });
+    return () => { active = false; };
+  }, []);
 
   async function signIn(path: "/api/admin/login" | "/api/admin/demo-login") {
     setBusy(true);
