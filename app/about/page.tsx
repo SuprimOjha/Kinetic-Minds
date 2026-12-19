@@ -38,24 +38,7 @@ export default function AboutPage() {
             polluted province, estimating ~3.6 years of life expectancy gained at
             WHO guideline levels.
           </p>
-          <div className="mt-4 flex flex-col gap-2 type-caption">
-            <a
-              className="text-primary"
-              href={sources.worldBank}
-              target="_blank"
-              rel="noreferrer"
-            >
-              World Bank · Nepal Air Pollution Assessment (2025)
-            </a>
-            <a
-              className="text-primary"
-              href={sources.aqli}
-              target="_blank"
-              rel="noreferrer"
-            >
-              University of Chicago EPIC · AQLI Nepal Fact Sheet (2025)
-            </a>
-          </div>
+         
         </section>
 
         <section className="utility-card">
