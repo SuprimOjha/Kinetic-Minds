@@ -399,6 +399,305 @@
   color: #ffffff;
 }
 
+/* Onboarding quick tour — dark chrome like the global nav, in both themes */
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-black);
+  color: #ffffff;
+}
+
+.tour-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+@media (min-width: 640px) {
+  .tour-top {
+    padding: 14px 24px;
+  }
+}
+
+.tour-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.tour-track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tour-track:active {
+  cursor: grabbing;
+}
+
+.tour-track::-webkit-scrollbar {
+  display: none;
+}
+
+.tour-track:focus-visible {
+  outline: 2px solid var(--primary-focus);
+  outline-offset: -2px;
+}
+
+.tour-slide {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+
+/* Dot grid fades toward the middle so copy and art stay readable */
+.tour-slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.2) 55%, rgba(0, 0, 0, 0.85));
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.2) 55%, rgba(0, 0, 0, 0.85));
+}
+
+.tour-slide-report {
+  background:
+    radial-gradient(120% 90% at 18% 0%, rgba(0, 102, 204, 0.4), transparent 55%),
+    radial-gradient(90% 70% at 85% 100%, rgba(41, 151, 255, 0.16), transparent 60%),
+    #0a0a0c;
+}
+
+.tour-slide-verify {
+  background:
+    radial-gradient(120% 90% at 18% 0%, rgba(30, 142, 78, 0.32), transparent 55%),
+    radial-gradient(90% 70% at 85% 100%, rgba(76, 195, 138, 0.14), transparent 60%),
+    #0a0a0c;
+}
+
+.tour-slide-track {
+  background:
+    radial-gradient(120% 90% at 18% 0%, rgba(41, 151, 255, 0.34), transparent 55%),
+    radial-gradient(90% 70% at 85% 100%, rgba(0, 102, 204, 0.2), transparent 60%),
+    #0a0a0c;
+}
+
+.tour-scrim {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 280px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.5) 55%, transparent);
+}
+
+.tour-copy {
+  position: relative;
+  padding: 28px 20px 0;
+  max-width: 34rem;
+}
+
+@media (min-width: 640px) {
+  .tour-copy {
+    padding: 48px 40px 0;
+  }
+}
+
+.tour-label {
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-on-dark);
+}
+
+.tour-hero {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 9vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.07;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.tour-body {
+  margin-top: 14px;
+  font-family: var(--font-text);
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -0.224px;
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 30rem;
+}
+
+.tour-glass {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: clamp(170px, 38vw, 250px);
+  aspect-ratio: 1;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+  box-shadow: var(--product-shadow);
+  pointer-events: none;
+}
+
+.tour-numeral {
+  position: absolute;
+  right: -0.04em;
+  bottom: -0.16em;
+  font-family: var(--font-display);
+  font-size: clamp(9rem, 42vw, 17rem);
+  font-weight: 600;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+  user-select: none;
+}
+
+.tour-controls {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.tour-controls > * {
+  pointer-events: auto;
+}
+
+.tour-dots-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tour-dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tour-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition: width 0.2s, background-color 0.2s;
+}
+
+.tour-dot-active {
+  width: 22px;
+  background: #ffffff;
+}
+
+.tour-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  transition: transform 0.15s, background-color 0.15s;
+}
+
+.tour-arrow:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.tour-arrow:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.tour-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tour-skip-btn,
+.tour-cta {
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--font-text);
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  cursor: pointer;
+  transition: transform 0.15s, background-color 0.15s;
+}
+
+.tour-skip-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.tour-skip-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.tour-cta {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.tour-cta:hover {
+  background: var(--primary-hover);
+}
+
+.tour-skip-btn:active,
+.tour-cta:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 500px) {
+  .tour-controls {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+}
+
 /* Segmented toggles (theme + language) */
 .segmented-toggle {
   display: inline-flex;
@@ -1017,6 +1316,7 @@
 
 @media print {
   .global-nav,
+  .tour-overlay,
   .floating-sticky-bar,
   button {
     display: none !important;

@@ -9,6 +9,7 @@ import Sidebar from "@/components/Sidebar";
 import SiteFooter from "@/components/SiteFooter";
 import StatCard from "@/components/StatCard";
 import ReportFeed from "@/components/ReportFeed";
+import OnboardingCarousel from "@/components/OnboardingCarousel";
 import { useUiLanguage, type DictKey } from "@/lib/i18n";
 import type { CaseRecord } from "@/lib/models";
 
@@ -173,6 +174,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-dvh bg-background">
+      <OnboardingCarousel />
       <Sidebar />
 
       <main>

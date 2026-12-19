@@ -50,8 +50,22 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-hairline pt-5 type-fine-print">
-          {t("footer_legal")}
+        <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-hairline pt-5 type-fine-print">
+          <span>{t("footer_legal")}</span>
+          <button
+            type="button"
+            onClick={() => {
+              try {
+                window.localStorage.removeItem("kt-tour-seen");
+              } catch {
+                /* ignore */
+              }
+              window.location.reload();
+            }}
+            className="text-left underline decoration-dotted underline-offset-4 hover:text-ink"
+          >
+            {t("tour_replay")}
+          </button>
         </div>
       </div>
     </footer>
