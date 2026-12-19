@@ -95,7 +95,7 @@ function seedCases(): CaseRecord[] {
     id: string; title: string; text: string; latitude: number; longitude: number;
     place: string; time: string; category: string;
   }[];
-  return seed.map((item) => {
+  return seed.map((item, index) => {
     const extraction = demoExtraction(item);
     const upwind = rankUpwindCandidates(
       { latitude: item.latitude, longitude: item.longitude },
@@ -103,6 +103,41 @@ function seedCases(): CaseRecord[] {
       8,
       typedIndustries,
     );
+    const status: CaseRecord["status"] = index < 12
+      ? "new"
+      : index < 16
+        ? "verified"
+        : index < 20
+          ? "notice drafted"
+          : index < 22
+            ? "approved"
+            : "rejected";
+    const reviewed = status !== "new";
+    const approvedAt = status === "approved" ? now : undefined;
+    const notice = status === "notice drafted" || status === "approved"
+      ? {
+          nepali: "श्रीमान् सम्बन्धित अधिकारीज्यू, यस DEMO निवेदनसँग संलग्न वातावरणीय अवलोकनलाई समीक्षा गरिदिनुहुन अनुरोध गर्दछौँ। यो उदाहरणीय विवरण हो र कुनै व्यक्ति वा उद्योगमाथि निष्कर्ष जनाउँदैन। आवश्यक ठानेमा निरीक्षण वा परीक्षण गरी उपयुक्त कदमबारे जानकारी दिनुहुन अनुरोध छ।",
+          english: "DEMO NOTICE: Please review this illustrative community environmental observation. It is not a finding about any person or industry. If appropriate, consider an inspection or testing and advise on next steps.",
+          status: status === "approved" ? "approved" as const : "draft" as const,
+          ...(status === "approved" ? { approver: "Demo Officer", approvedAt } : {}),
+        }
+      : undefined;
+    const timeline: CaseRecord["timeline"] = [
+      { status: "new", at: item.time, note: "DEMO seed report; illustrative data only." },
+    ];
+    if (status !== "new") {
+      timeline.push({
+        status,
+        at: now,
+        note: status === "verified"
+          ? "DEMO: Example human verification state; not a real investigation."
+          : status === "notice drafted"
+            ? "DEMO: Example neutral notice draft; not sent."
+            : status === "approved"
+              ? "DEMO: Example officer approval state; not sent."
+              : "DEMO: Example rejection state for workflow demonstration.",
+      });
+    }
     return {
       id: item.id,
       title: item.title,
@@ -112,7 +147,7 @@ function seedCases(): CaseRecord[] {
       place: item.place,
       time: item.time,
       language: "English",
-      status: "new",
+      status,
       createdAt: now,
       isDemo: true,
       extraction,
@@ -129,11 +164,13 @@ function seedCases(): CaseRecord[] {
         item.id,
       ),
       verification: [
-        { item: "Observation details reviewed", checked: false },
-        { item: "Location and time independently checked", checked: false },
-        { item: "Supporting evidence reviewed", checked: false },
+        { item: "Observation details reviewed", checked: reviewed },
+        { item: "Location and time independently checked", checked: reviewed },
+        { item: "Supporting evidence reviewed", checked: reviewed },
       ],
-      timeline: [{ status: "new", at: item.time, note: "DEMO seed report; requires human verification." }],
+      ...(status === "rejected" ? { verificationNote: "DEMO: Example rejection reason; no real case was reviewed." } : {}),
+      ...(notice ? { notice } : {}),
+      timeline,
     } satisfies CaseRecord;
   });
 }
