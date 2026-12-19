@@ -6,7 +6,7 @@ function storageConfig() {
   if (!url || !key) {
     throw new Error("Server-side Supabase storage is not configured. Set the project URL and server secret key.");
   }
-  return { url: url.replace(/\\/+$/, ""), key, isLegacyJwt: key.startsWith("eyJ") };
+  return { url: url.replace(/\/+$/, ""), key, isLegacyJwt: key.startsWith("eyJ") };
 }
 
 function storageHeaders(key: string, isLegacyJwt: boolean, contentType?: string) {
@@ -18,7 +18,7 @@ function storageHeaders(key: string, isLegacyJwt: boolean, contentType?: string)
 }
 
 export async function uploadReportPhoto(dataUrl: string, caseId: string): Promise<string> {
-  const match = dataUrl.match(/^data:image\\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+  const match = dataUrl.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
   if (!match) throw new Error("The report photo must be a JPEG, PNG or WebP image.");
   const extension = match[1] === "jpeg" ? "jpg" : match[1];
   const bytes = Buffer.from(match[2], "base64");
