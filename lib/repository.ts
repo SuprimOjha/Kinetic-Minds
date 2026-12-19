@@ -10,6 +10,7 @@ import { rankUpwindCandidates } from "@/lib/upwind";
 
 const casesPath = path.join(process.cwd(), "data", "cases.json");
 const tempPath = path.join(process.cwd(), "data", "cases.tmp.json");
+const tableName = "kinetic_cases";
 
 const fixtureWeather: WeatherContext = {
   forecast: {
@@ -33,6 +34,39 @@ const fixtureWeather: WeatherContext = {
   lowConfidence: true,
   windUsed: "SIMULATED",
 };
+
+function supabaseConfig() {
+  const url = process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key) return null;
+  return { url: url.replace(/\/+$/, ""), key };
+}
+
+function requireStorageConfiguration() {
+  if (process.env.NETLIFY === "true" && !supabaseConfig()) {
+    throw new Error("Supabase storage is required on Netlify. Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
+  }
+}
+
+async function supabaseRequest<T>(pathAndQuery: string, init?: RequestInit): Promise<T> {
+  const config = supabaseConfig();
+  if (!config) throw new Error("Supabase is not configured.");
+  const response = await fetch(`${config.url}/rest/v1/${pathAndQuery}`, {
+    ...init,
+    cache: "no-store",
+    headers: {
+      apikey: config.key,
+      Authorization: `Bearer ${config.key}`,
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
+  });
+  const body = await response.text();
+  if (!response.ok) {
+    throw new Error(`Supabase request failed (${response.status}): ${body.slice(0, 500)}`);
+  }
+  return (body ? JSON.parse(body) : null) as T;
+}
 
 function demoExtraction(seed: (typeof seedReports)[number]): Extraction {
   const category = seed.category as Extraction["source_category"];
@@ -99,9 +133,36 @@ function seedCases(): CaseRecord[] {
   });
 }
 
+function toDatabaseRow(record: CaseRecord) {
+  return {
+    id: record.id,
+    title: record.title,
+    status: record.status,
+    latitude: record.latitude,
+    longitude: record.longitude,
+    observed_at: record.time,
+    created_at: record.createdAt,
+    is_demo: record.isDemo,
+    record,
+  };
+}
+
+async function upsertSupabaseCase(record: CaseRecord): Promise<CaseRecord> {
+  const rows = await supabaseRequest<{ record: CaseRecord }[]>(
+    `${tableName}?on_conflict=id`,
+    {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+      body: JSON.stringify(toDatabaseRow(record)),
+    },
+  );
+  if (!rows?.[0]?.record) throw new Error("Supabase saved the case but returned no record.");
+  return rows[0].record;
+}
+
 let writeQueue = Promise.resolve();
 
-async function readCases(): Promise<CaseRecord[]> {
+async function readLocalCases(): Promise<CaseRecord[]> {
   try {
     const content = await readFile(casesPath, "utf8");
     const parsed: unknown = JSON.parse(content);
@@ -113,7 +174,7 @@ async function readCases(): Promise<CaseRecord[]> {
   }
 }
 
-async function writeCases(records: CaseRecord[]): Promise<void> {
+async function writeLocalCases(records: CaseRecord[]): Promise<void> {
   const operation = writeQueue.then(async () => {
     await writeFile(tempPath, JSON.stringify(records, null, 2), "utf8");
     await rename(tempPath, casesPath);
@@ -123,18 +184,51 @@ async function writeCases(records: CaseRecord[]): Promise<void> {
 }
 
 export async function listCases(): Promise<CaseRecord[]> {
-  return readCases();
+  const config = supabaseConfig();
+  if (config) {
+    const rows = await supabaseRequest<{ record: CaseRecord }[]>(
+      `${tableName}?select=record&order=created_at.desc`,
+    );
+    if (rows.length > 0) return rows.map((row) => row.record);
+
+    // Seed the existing demonstration cases once so the first connected deployment
+    // keeps the current demo experience while clearly retaining their DEMO labels.
+    const seeds = seedCases();
+    await supabaseRequest<unknown>(
+      `${tableName}?on_conflict=id`,
+      {
+        method: "POST",
+        headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify(seeds.map(toDatabaseRow)),
+      },
+    );
+    return seeds;
+  }
+
+  requireStorageConfiguration();
+  return readLocalCases();
 }
 
 export async function getCase(id: string): Promise<CaseRecord | null> {
-  const records = await readCases();
+  const config = supabaseConfig();
+  if (config) {
+    const query = new URLSearchParams({ select: "record", id: `eq.${id}`, limit: "1" });
+    const rows = await supabaseRequest<{ record: CaseRecord }[]>(`${tableName}?${query.toString()}`);
+    return rows[0]?.record ?? null;
+  }
+
+  requireStorageConfiguration();
+  const records = await readLocalCases();
   return records.find((item) => item.id === id) ?? null;
 }
 
 export async function saveCase(input: Omit<CaseRecord, "id"> & { id?: string }): Promise<CaseRecord> {
-  const records = await readCases();
   const record: CaseRecord = { ...input, id: input.id ?? `KT-${randomUUID().slice(0, 8).toUpperCase()}` };
-  await writeCases([record, ...records.filter((item) => item.id !== record.id)]);
+  if (supabaseConfig()) return upsertSupabaseCase(record);
+
+  requireStorageConfiguration();
+  const records = await readLocalCases();
+  await writeLocalCases([record, ...records.filter((item) => item.id !== record.id)]);
   return record;
 }
 
@@ -142,12 +236,17 @@ export async function updateCase(
   id: string,
   updater: (record: CaseRecord) => CaseRecord,
 ): Promise<CaseRecord | null> {
-  const records = await readCases();
+  const current = await getCase(id);
+  if (!current) return null;
+  const updated = updater(current);
+  if (supabaseConfig()) return upsertSupabaseCase(updated);
+
+  requireStorageConfiguration();
+  const records = await readLocalCases();
   const index = records.findIndex((item) => item.id === id);
   if (index < 0) return null;
-  const updated = updater(records[index]);
   records[index] = updated;
-  await writeCases(records);
+  await writeLocalCases(records);
   return updated;
 }
 
