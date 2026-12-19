@@ -1,10 +1,23 @@
+import { Suspense } from "react";
 import CaseDetailClient from "./CaseDetailClient";
 
-export default async function CaseDetailPage({
+async function CaseContent({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
   return <CaseDetailClient id={id} />;
+}
+
+export default function CaseDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense fallback={<main className="p-6 text-sm text-slate-500">Loading case…</main>}>
+      <CaseContent params={params} />
+    </Suspense>
+  );
 }

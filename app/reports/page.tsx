@@ -59,7 +59,7 @@ export default function ReportsPage() {
   const [language, setLanguage] = useState<"English" | "Nepali" | "Both">("Both");
   const [latitude, setLatitude] = useState(26.4525);
   const [longitude, setLongitude] = useState(87.2718);
-  const [time, setTime] = useState(localDateTimeValue);
+  const [time, setTime] = useState("");
   const [photo, setPhoto] = useState<string>();
   const [photoLabel, setPhotoLabel] = useState("");
   const [locationMessage, setLocationMessage] = useState("Biratnagar demo location. Allow location access or select a point on the map.");
@@ -83,6 +83,11 @@ export default function ReportsPage() {
     if (new URLSearchParams(window.location.search).get("camera") === "1") {
       window.setTimeout(() => fileInput.current?.click(), 350);
     }
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setTime(localDateTimeValue()), 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   async function pickPhoto(file?: File) {
