@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, Check, FileDown, ShieldCheck, Wind } from "lucide-react";
+import { ArrowLeft, Check, FileDown, ShieldCheck, Wind } from "@/components/icons";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
 import type { CaseRecord, Verification, WeatherPoint } from "@/lib/models";
