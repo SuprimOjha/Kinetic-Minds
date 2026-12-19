@@ -1,7 +1,9 @@
 import { getCase, updateCase } from "@/lib/repository";
 import { canAccessCase, getStaffSession } from "@/lib/staff-auth";
 
-export async function POST(request: Request, context: RouteContext<"/api/cases/[id]/approve">) {
+type CaseRouteContext = { params: Promise<{ id: string }> };
+
+export async function POST(request: Request, context: CaseRouteContext) {
   const staff = await getStaffSession(request);
   if (!staff) return Response.json({ error: "Officer sign-in is required to approve a notice." }, { status: 401 });
 
