@@ -8,13 +8,13 @@ const noticeSchema = z.object({ nepali: z.string().min(20), english: z.string().
 export type NoticeText = z.infer<typeof noticeSchema>;
 
 const baseURL = process.env.ZAI_BASE_URL?.trim() || "https://api.z.ai/api/paas/v4";
-const textModel = process.env.ZAI_TEXT_MODEL?.trim() || "glm-5.4";
-const visionModel = process.env.ZAI_VISION_MODEL?.trim() || "glm-5.3-flash";
+const textModel = process.env.ZAI_TEXT_MODEL?.trim();
+const visionModel = process.env.ZAI_VISION_MODEL?.trim();
 const fixturesOnly = process.env.USE_FIXTURES === "true";
 
 function getClient(): OpenAI | null {
   const apiKey = process.env.ZAI_API_KEY?.trim();
-  return apiKey && !fixturesOnly ? new OpenAI({ apiKey, baseURL, timeout: 18_000, maxRetries: 0 }) : null;
+  return apiKey && !fixturesOnly ? new OpenAI({ apiKey, baseURL, timeout: 20_000, maxRetries: 0 }) : null;
 }
 
 function responseText(content: string | null): string {
@@ -41,7 +41,7 @@ async function requestJson<T>(
         { role: "system", content: `${system}\nReturn only a JSON object. ${correction}` },
         { role: "user", content: userContent },
       ],
-    }, { signal: AbortSignal.timeout(18_000) });
+    }, { signal: AbortSignal.timeout(20_000) });
     const text = responseText(completion.choices[0]?.message?.content ?? null);
     try {
       const json: unknown = JSON.parse(text);
@@ -65,7 +65,7 @@ export async function analyzeImage(
 ): Promise<{ extraction: Extraction; simulated: boolean }> {
   const input: ReportInput = { ...context, text, imageDataUrl };
   const client = getClient();
-  if (!client) return { extraction: makeFallbackExtraction(input), simulated: true };
+  if (!client || !visionModel) return { extraction: makeFallbackExtraction(input), simulated: true };
   const content: OpenAI.Chat.Completions.ChatCompletionContentPart[] = [];
   if (imageDataUrl) content.push({ type: "image_url", image_url: { url: imageDataUrl } });
   content.push({
