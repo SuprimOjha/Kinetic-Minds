@@ -1,26 +1,126 @@
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f9f8;
+  --foreground: #17251f;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1000;
+  display: flex;
+  width: 255px;
+  flex-direction: column;
+  background: #101c18;
+}
+
+.dashboard-main {
+  min-height: 100vh;
+  margin-left: 255px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 9px;
+  padding: 12px;
+  color: #9ca9a3;
+  font-size: 13px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.nav-link:hover {
+  background: #1c3028;
+  color: white;
+}
+
+.nav-link-active {
+  background: #1c3d30;
+  color: #8be0b5;
+}
+
+.stat-card,
+.panel {
+  border: 1px solid #e8eeea;
+  border-radius: 13px;
+  background: white;
+  padding: 21px;
+}
+
+.stat-card {
+  min-height: 170px;
+}
+
+.map-container {
+  height: 390px;
+  overflow: hidden;
+  border-radius: 10px;
+  isolation: isolate;
+}
+
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 9px;
+  background: #087b50;
+  padding: 11px 16px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.primary-button:hover {
+  background: #066440;
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    position: static;
+    width: 100%;
+  }
+
+  .sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .sidebar > div:last-child {
+    display: none;
+  }
+
+  .dashboard-main {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 500px) {
+  .sidebar nav {
+    padding-bottom: 12px;
+  }
+
+  .nav-link {
+    padding: 9px;
+    font-size: 11px;
+  }
+
+  .map-container {
+    height: 300px;
+  }
 }
