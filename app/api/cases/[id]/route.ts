@@ -2,7 +2,9 @@ import { getCase } from "@/lib/repository";
 import { canAccessCase, getStaffSession, publicCaseRecord } from "@/lib/staff-auth";
 import { createSignedPhotoUrl } from "@/lib/storage";
 
-export async function GET(request: Request, context: RouteContext<"/api/cases/[id]">) {
+type CaseRouteContext = { params: Promise<{ id: string }> };
+
+export async function GET(request: Request, context: CaseRouteContext) {
   const { id } = await context.params;
   try {
     const record = await getCase(id);
