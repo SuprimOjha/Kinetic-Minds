@@ -43,5 +43,5 @@ export async function getOpenMeteo(lat: number, lon: number, time: string): Prom
     humidityPct: data.hourly.relative_humidity_2m[nearest],
   };
   if (Object.values(reading).some((value) => !Number.isFinite(value))) throw new Error("Open-Meteo weather values are incomplete.");
-  return { ...reading, observedAt: data.hourly.time[nearest], source: "Open-Meteo forecast/model", simulated: false };
+  return { ...reading, observedAt: `${data.hourly.time[nearest]}Z`, source: "Open-Meteo forecast/model", simulated: false };
 }

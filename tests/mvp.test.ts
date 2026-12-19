@@ -61,7 +61,7 @@ describe("Open-Meteo forecast lookup", () => {
     }));
 
     const reading = await getOpenMeteo(26.4525, 87.2718, "2026-12-19T11:30:00.000Z");
-    expect(reading.observedAt).toBe("2026-12-19T11:00");
+    expect(reading.observedAt).toBe("2026-12-19T11:00Z");
     expect(reading.temperatureC).toBe(17.9);
     expect(reading.simulated).toBe(false);
   });
