@@ -797,3 +797,19 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+.global-nav .type-dense-link {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+.map-container .leaflet-control-zoom a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+}
+
+.map-container .leaflet-control-attribution {
+  font-size: 12px;
+}
