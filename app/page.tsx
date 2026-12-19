@@ -235,7 +235,7 @@ export default function Dashboard() {
             </span>
           </div>
 
-          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="dashboard-stats grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               title="Community reports"
               value={String(caseCounts.total)}
