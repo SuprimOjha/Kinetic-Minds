@@ -40,12 +40,12 @@ export default function CaseDetailClient({ id }: { id: string }) {
       .then(async (response) => {
         const data = await response.json() as { case?: CaseRecord; error?: string; canReview?: boolean };
         if (!response.ok || !data.case) throw new Error(data.error ?? "Could not load this case.");
-        return data.case;
+        return { item: data.case, canReview: Boolean(data.canReview) };
       })
-      .then((item) => {
+      .then(({ item, canReview: mayReview }) => {
         if (!active) return;
         setRecord(item);
-        setCanReview(Boolean(data.canReview));
+        setCanReview(mayReview);
         setChecklist(item.verification);
         setNoticeNepali(item.notice?.nepali ?? "");
         setNoticeEnglish(item.notice?.english ?? "");
