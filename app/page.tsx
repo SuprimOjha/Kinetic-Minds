@@ -119,7 +119,7 @@ function WeatherCard() {
       </div>
 
       {state === "loading" && (
-        <p className="mt-5 type-body text-slate-500">Loading weather data...</p>
+        <div className="mt-4 space-y-2" aria-label="Loading weather data"><div className="h-5 w-2/3 animate-pulse rounded bg-slate-100" /><div className="h-4 w-full animate-pulse rounded bg-slate-100" /><div className="h-4 w-4/5 animate-pulse rounded bg-slate-100" /></div>
       )}
 
       {state === "error" && (
@@ -209,7 +209,7 @@ export default function Dashboard() {
         <header className="flex flex-col gap-4 border-b border-slate-200 bg-white px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-9">
           <div>
             <p className="type-caption text-slate-500">Kinetic Trace / Workspace</p>
-            <h1 className="mt-1 type-display-lg text-slate-900">
+            <h1 className="page-title mt-1 text-slate-900">
               Environmental overview
             </h1>
             <p className="mt-1 type-body text-slate-500">
@@ -307,32 +307,17 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-4">
               <WeatherCard />
-
               <div className="panel">
-                <h2 className="type-tagline text-slate-900">Evidence workflow</h2>
-                <p className="mt-1 type-caption text-slate-500">
-                  How Kinetic Trace processes a community report.
-                </p>
-
-                <div className="mt-6 space-y-5">
-                  {workflowSteps.map((step) => (
-                    <div key={step.number} className="flex gap-4">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 type-caption-strong text-emerald-700">
-                        {step.number}
-                      </div>
-                      <div>
-                        <h3 className="type-body-strong text-slate-900">
-                          {step.title}
-                        </h3>
-                        <p className="mt-1 type-caption text-slate-500">
-                          {step.description}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <div>
+                    <h2 className="type-tagline text-slate-900">Recent community reports</h2>
+                    <p className="mt-1 type-caption text-slate-500">Latest entries in the case register.</p>
+                  </div>
+                  <a href="/reports" className="shrink-0 type-caption font-semibold text-emerald-700">View all</a>
                 </div>
+                <ReportFeed />
               </div>
             </div>
           </section>
@@ -385,23 +370,6 @@ export default function Dashboard() {
                 </li>
               </ul>
             </div>
-          </section>
-
-          <section className="panel">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="type-tagline text-slate-900">
-                  Recent community reports
-                </h2>
-                <p className="mt-1 type-caption text-slate-500">
-                  Sample records for demonstrating the reporting workflow.
-                </p>
-              </div>
-              <a href="/reports" className="type-body text-emerald-700">
-                View reports
-              </a>
-            </div>
-            <ReportFeed />
           </section>
 
           <footer className="pb-5 text-center text-slate-400">
