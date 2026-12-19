@@ -191,7 +191,7 @@ export default function AdminPage() {
         </section>
         <section className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
           <div className="panel space-y-4">
-            <div><h2 className="type-tagline text-slate-900">Case queue</h2><p className="mt-1 type-caption text-slate-500">Sorted by repeat-report count, recency and extraction confidence. Candidate zones are not findings.</p></div>
+            <div><h2 className="type-tagline text-slate-900">Case queue</h2><p className="mt-1 type-caption text-slate-500">Sorted by repeat-report count, recency and extraction confidence. Candidate zones are not findings.</p>{officer.isDemo && <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 type-caption text-amber-900">You are signed in with a demo officer account. Demo accounts intentionally show demo records only, so newly submitted resident reports will not appear here. Sign out and use a non-demo officer account (profiles.is_demo = false) to review real submissions.</p>}</div>
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="field"><span>Search</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Case ID or place" /></label>
               <label className="field"><span>Status</span><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All statuses</option>{funnel.map((item) => <option key={item.key} value={item.key}>{item.key}</option>)}</select></label>
