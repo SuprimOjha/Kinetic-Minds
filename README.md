@@ -103,6 +103,18 @@ Configure the server environment variables listed above in Netlify Site configur
 | `/api/admin/demo-login` | Server-configured demo officer sign-in |
 | `/api/admin/reset-demo` | Non-demo administrator only; deletes demo cases only |
 
+## Demo data
+
+The first read of an empty Supabase case register inserts the built-in 24-record demo set. It includes example cases across new, verified, notice-drafted, approved and rejected states. All seeded records have `is_demo=true`.
+
+For an explicit idempotent seed operation, start the app and sign in as a non-demo administrator. Set a valid administrator access token in your local shell, then run:
+
+```bash
+KINETIC_TRACE_URL=http://localhost:3000 KINETIC_ADMIN_ACCESS_TOKEN=YOUR_ADMIN_ACCESS_TOKEN npm run seed
+```
+
+The seed endpoint inserts only missing demo IDs and leaves existing records unchanged. The officer demo account cannot run this operation. The admin workspace also offers a demo-only reset action; it deletes only rows with `is_demo=true`, after which the empty-register seed behavior can restore the demonstration set.
+
 ## Quality checks
 
 ```bash
