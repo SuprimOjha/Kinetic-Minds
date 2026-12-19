@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kinetic Trace
 
-## Getting Started
+Kinetic Trace is a Next.js environmental intelligence and accountability MVP for the Sunsari-Morang corridor.
 
-First, run the development server:
+## Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env.local` and set `ZAI_API_KEY`. `ZAI_BASE_URL` and `ZAI_MODEL` are optional. API keys remain server-side and are only used by `/api/analyze`.
 
-## Learn More
+## Data and privacy
 
-To learn more about Next.js, take a look at the following resources:
+The MVP initially stores community submissions in browser local storage. Seeded records are explicitly marked DEMO. Reporter contact details are excluded from public report views and stored only with the local browser record. This is demonstration storage, not production persistent storage.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Netlify
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The project includes `netlify.toml` and uses the Netlify Next.js plugin. Configure the server-side Z.ai environment variables in the Netlify dashboard. Never commit `.env.local` or secrets.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The interactive map uses OpenStreetMap tiles. Follow OpenStreetMap attribution requirements and tile usage policies.
