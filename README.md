@@ -147,6 +147,7 @@ Database changes are applied as four ordered migrations. The active write model 
 | --- | --- |
 | `kinetic_cases` | Active source of truth (`CaseRecord` JSON) |
 | `profiles` | Active; role, demo flag, authority assignment |
+| `submission_rate_limits` | Active; salted client-address hashes for durable submission rate limiting |
 | `reports`, `cases`, `evidence`, `weather_snapshots`, `candidate_zones`, `notices`, `case_events` | Created, not yet wired as the write model |
 
 ### Quality gates
@@ -176,8 +177,8 @@ The figures below are taken directly from the repository and can be verified by 
 | --- | --- |
 | Seeded demonstration cases | 24 records spanning new, verified, notice-drafted, approved and rejected states |
 | Case lifecycle states covered by seed data | 5 |
-| Ordered database migrations | 4 |
-| Application routes (pages and API) | 8 pages and 4 API endpoints |
+| Ordered database migrations | 5 |
+| Application routes (pages and API) | 10 pages and 17 API endpoints |
 | External data integrations | 3 (Z.ai, Open-Meteo, NASA POWER), each with a labelled fallback |
 | Role tiers enforced | 3 (public, officer, administrator), plus a restricted demo-officer scope |
 | Automated checks in CI | 4 (tests, lint, type check, build) |
@@ -220,8 +221,8 @@ Kinetic Trace shows that an anonymous observation can become a structured, revie
 
 - The normalized tables are not yet the active write model; the application currently uses `kinetic_cases`.
 - Report photos are still carried in the case JSON as compressed data URLs. The private `report-photos` bucket exists in the migration, but signed upload and download URLs and a full photo lifecycle are not yet integrated.
-- Server-side EXIF inspection and an explicit location-consent workflow are not yet implemented.
-- Submission rate limiting uses in-memory process state and is not distributed across serverless instances.
+- Server-side stripping of embedded photo metadata (EXIF, XMP, text chunks) is implemented; an explicit location-consent workflow is not yet implemented.
+- When Supabase is configured, submission rate limiting is durable and shared across serverless instances through the `submission_rate_limits` table; without Supabase it falls back to per-process memory. Applying migration 005 is required for the durable window.
 - There is no completed Playwright end-to-end suite and no verified Lighthouse report yet.
 - Live Supabase RLS behavior, demo-account provisioning, Netlify deployment and real-device camera and GPS behavior must be verified in the target project before collecting identifiable public reports.
 - The application is a civic evidence organizer. It is not a laboratory, regulator, emergency service or legal finding.
@@ -231,7 +232,6 @@ Kinetic Trace shows that an anonymous observation can become a structured, revie
 | Priority | Improvement | Purpose |
 | --- | --- | --- |
 | High | Migrate the write model to the normalized operational schema | Queryable evidence, weather snapshots and audit events |
-| High | Durable, distributed rate limiting with a honeypot or bot check | Abuse resistance on serverless infrastructure |
 | High | Complete the signed-URL photo lifecycle and server-side EXIF inspection | Stronger privacy for photographic evidence |
 | High | Explicit location-consent workflow | Informed, revocable sharing of location data |
 | Medium | Playwright end-to-end suite and Lighthouse budget in CI | Regression protection and accessibility and performance verification |
@@ -282,6 +282,7 @@ Apply the migrations in order from **Supabase Dashboard, SQL Editor**:
 2. `supabase/migrations/202612190002_add_operational_tables.sql`
 3. `supabase/migrations/202612190003_allow_rejected_cases.sql`
 4. `supabase/migrations/202612190004_server_managed_private_photos.sql`
+5. `supabase/migrations/202612190005_submission_rate_limits.sql`
 
 The application persists its active `CaseRecord` JSON in `public.kinetic_cases`. The normalized tables created by migration 002 are a forward-looking operational schema and are not yet the application's source of truth. No existing data is dropped.
 

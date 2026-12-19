@@ -9,23 +9,9 @@ import { rankUpwindCandidates } from "@/lib/upwind";
 import { analyzeImage, summarizeEvidence } from "@/lib/zai";
 import { getWeatherContext } from "@/lib/weather";
 import { uploadReportPhoto } from "@/lib/storage";
+import { checkSubmissionRate, submissionClientAddress } from "@/lib/rate-limit";
 
-const hits = new Map<string, { count: number; resetAt: number }>();
 const maxRequestChars = 8_000_000;
-
-function rateLimit(request: Request): boolean {
-  const address = request.headers.get("x-nf-client-connection-ip")?.trim()
-    ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-    ?? "unknown";
-  const now = Date.now();
-  const current = hits.get(address);
-  if (!current || current.resetAt < now) {
-    hits.set(address, { count: 1, resetAt: now + 60_000 });
-    return true;
-  }
-  current.count += 1;
-  return current.count <= 5;
-}
 
 function followUpQuestions(fields: string[]): string[] {
   const questionByField: Record<string, string> = {
@@ -39,7 +25,9 @@ function followUpQuestions(fields: string[]): string[] {
 }
 
 export async function POST(request: NextRequest) {
-  if (!rateLimit(request)) return Response.json({ error: "Too many submissions. Please wait a minute and try again." }, { status: 429 });
+  if (!(await checkSubmissionRate(submissionClientAddress(request)))) {
+    return Response.json({ error: "Too many submissions. Please wait a minute and try again." }, { status: 429 });
+  }
   const rawBody = await request.text();
   if (rawBody.length > maxRequestChars) return Response.json({ error: "The compressed photo or report is too large. Please use a smaller photo." }, { status: 413 });
   let json: unknown;

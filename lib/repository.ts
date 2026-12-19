@@ -43,13 +43,17 @@ function supabaseConfig() {
   return { url: url.replace(/\/+$/, ""), key, isLegacyJwt: key.startsWith("eyJ") };
 }
 
+export function isSupabaseConfigured(): boolean {
+  return supabaseConfig() !== null;
+}
+
 function requireStorageConfiguration() {
   if (process.env.NETLIFY === "true" && !supabaseConfig()) {
     throw new Error("Supabase storage is required on Netlify. Configure SUPABASE_URL and SUPABASE_SECRET_KEY.");
   }
 }
 
-async function supabaseRequest<T>(pathAndQuery: string, init?: RequestInit): Promise<T> {
+export async function supabaseRequest<T>(pathAndQuery: string, init?: RequestInit): Promise<T> {
   const config = supabaseConfig();
   if (!config) throw new Error("Supabase is not configured.");
   const headers: Record<string, string> = {
