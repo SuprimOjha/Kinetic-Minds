@@ -1,15 +1,22 @@
 <div align="center">
 
-# Kinetic Trace
+# KINETIC TRACE
 
-**Community environmental observations for the Sunsari–Morang corridor, Nepal**
+### Observe. Report. Protect.
 
-Catalyst 2026 Hackathon MVP · Built by **Kinetic Minds**
+**A community-driven environmental monitoring and anonymous pollution reporting platform.**
 
-![Status](https://img.shields.io/badge/status-hackathon%20MVP-orange)
-![Framework](https://img.shields.io/badge/Next.js-black?logo=nextdotjs)
-![Deploy](https://img.shields.io/badge/deploy-Netlify-00C7B7?logo=netlify&logoColor=white)
-![Data](https://img.shields.io/badge/demo%20data-synthetic-lightgrey)
+Empowering communities across the Sunsari–Morang Industrial Corridor, Nepal.
+
+![Status](https://img.shields.io/badge/Status-Hackathon_MVP-orange?style=for-the-badge)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)
+![Privacy](https://img.shields.io/badge/Reporting-Anonymous-2E8B57?style=for-the-badge)
+![Data](https://img.shields.io/badge/Data-Synthetic-lightgrey?style=for-the-badge)
+
+**Catalyst 2026 Hackathon**
+
+Developed by **Kinetic Minds**
 
 </div>
 
