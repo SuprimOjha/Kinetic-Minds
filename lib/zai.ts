@@ -80,7 +80,7 @@ export async function draftText(prompt: string): Promise<{ value: NoticeText; si
   const system = "Draft a neutral, respectful environmental review notice in Nepali and English. Use only facts supplied in the prompt. Never accuse or state guilt. Ask the authority to review and, where appropriate, inspect or test. Return JSON with string fields nepali and english.";
   const schema = noticeSchema;
   const client = getClient();
-  if (!client) {
+  if (!client || !textModel) {
     return {
       value: {
         nepali: "श्रीमान् सम्बन्धित अधिकारीज्यू, यस निवेदनसँग संलग्न समुदायको वातावरणीय अवलोकनलाई समीक्षा गरिदिनुहुन अनुरोध गर्दछौँ। उपलब्ध विवरण अप्रमाणित छन् र कुनै व्यक्ति वा उद्योगमाथि निष्कर्ष जनाउँदैनन्। आवश्यक ठानेमा स्थलगत निरीक्षण वा परीक्षण गरी उपयुक्त कदमबारे जानकारी दिनुहुन अनुरोध छ।",
@@ -107,7 +107,7 @@ export async function draftText(prompt: string): Promise<{ value: NoticeText; si
 export async function summarizeEvidence(prompt: string): Promise<{ summary: string; simulated: boolean }> {
   const schema = z.object({ summary: z.string().min(20).max(900) });
   const client = getClient();
-  if (!client) {
+  if (!client || !textModel) {
     return {
       summary: "SIMULATED: The resident reported an environmental observation. Weather and geographic context are model-based and uncertain; candidate zones are not findings. Independent review and corroborating evidence are required.",
       simulated: true,
