@@ -32,6 +32,22 @@ By combining geotagged photographic observations, AI-assisted image analysis, we
 
 The platform follows a human-in-the-loop approach, ensuring that environmental observations are reviewed and verified before any formal notice is issued to the relevant authorities.
 
+Core Objectives
+
+Empower citizens to participate in environmental monitoring.
+
+Enable anonymous and accessible pollution reporting.
+
+Collect location-based photographic observations.
+
+Visualize reported pollution through interactive geographic maps.
+
+Utilize AI-assisted analysis to support environmental assessment.
+
+Bridge the communication gap between communities and local authorities.
+
+Promote environmental transparency and accountability.
+
 **Workflow**
 
 ```
