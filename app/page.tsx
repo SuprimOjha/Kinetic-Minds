@@ -9,23 +9,24 @@ import Sidebar from "@/components/Sidebar";
 import SiteFooter from "@/components/SiteFooter";
 import StatCard from "@/components/StatCard";
 import ReportFeed from "@/components/ReportFeed";
+import { useUiLanguage, type DictKey } from "@/lib/i18n";
 import type { CaseRecord } from "@/lib/models";
 
 const DashboardMap = dynamic(() => import("@/components/DashboardMap"), {
   ssr: false,
   loading: () => (
-    <div className="map-container flex items-center justify-center bg-[#1d1d1f]">
-      <p className="type-caption text-[#cccccc]">Loading map…</p>
+    <div className="map-container flex items-center justify-center bg-zinc-900">
+      <p className="type-caption text-white/60">Loading map…</p>
     </div>
   ),
 });
 
-const workflowSteps = [
-  { number: "01", title: "Submit", description: "Observation, photo, location" },
-  { number: "02", title: "Extract", description: "Structured visual details" },
-  { number: "03", title: "Analyze", description: "Wind bearing and upwind rank" },
-  { number: "04", title: "Verify", description: "Officer checklist review" },
-  { number: "05", title: "Approve", description: "Formal bilingual notice" },
+const workflowSteps: { number: string; titleKey: DictKey; descriptionKey: DictKey }[] = [
+  { number: "01", titleKey: "home_step1", descriptionKey: "home_step1_desc" },
+  { number: "02", titleKey: "home_step2", descriptionKey: "home_step2_desc" },
+  { number: "03", titleKey: "home_step3", descriptionKey: "home_step3_desc" },
+  { number: "04", titleKey: "home_step4", descriptionKey: "home_step4_desc" },
+  { number: "05", titleKey: "home_step5", descriptionKey: "home_step5_desc" },
 ];
 
 type WeatherContext = {
@@ -59,6 +60,7 @@ function compass(deg: number) {
 }
 
 function WeatherCard() {
+  const { t } = useUiLanguage();
   const [data, setData] = useState<WeatherContext | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
 
@@ -83,33 +85,29 @@ function WeatherCard() {
     <div className="utility-card flex flex-col justify-between">
       <div>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="type-tagline text-[#1d1d1f]">Biratnagar wind</h2>
+          <h2 className="type-tagline">{t("home_weather_title")}</h2>
           {data?.simulated && (
-            <span className="type-fine-print text-[#7a7a7a]">Simulated</span>
+            <span className="type-fine-print">Simulated</span>
           )}
         </div>
-        <p className="mt-1 type-caption text-[#7a7a7a]">Upwind analysis context</p>
+        <p className="mt-1 type-caption">{t("home_weather_subtitle")}</p>
 
-        {state === "loading" && (
-          <p className="mt-6 type-body text-[#7a7a7a]">Loading weather…</p>
-        )}
+        {state === "loading" && <p className="mt-6 type-body text-muted">{t("home_weather_loading")}</p>}
 
-        {state === "error" && (
-          <p className="mt-6 type-body text-[#7a7a7a]">Weather unavailable.</p>
-        )}
+        {state === "error" && <p className="mt-6 type-body text-muted">{t("home_weather_error")}</p>}
 
         {state === "ok" && data && (
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {data.forecast && (
-              <div className="rounded-[11px] border border-[#e0e0e0] p-4">
-                <p className="type-caption text-[#7a7a7a]">Forecast</p>
-                <p className="mt-2 type-tagline numeric-link text-[#1d1d1f]">
+              <div className="rounded-xl border border-hairline p-4">
+                <p className="type-caption">{t("home_weather_forecast")}</p>
+                <p className="mt-2 type-tagline numeric-link">
                   {data.forecast.windSpeedKmh?.toFixed(0) ?? "—"} km/h{" "}
                   {data.forecast.windDirectionDeg === undefined
                     ? ""
                     : compass(data.forecast.windDirectionDeg)}
                 </p>
-                <p className="mt-1 type-caption text-[#7a7a7a]">
+                <p className="mt-1 type-caption">
                   {data.forecast.temperatureC?.toFixed(0) ?? "—"}°C ·{" "}
                   {data.forecast.humidityPct ?? "—"}% humidity
                 </p>
@@ -117,15 +115,15 @@ function WeatherCard() {
             )}
 
             {data.nasaPower && (
-              <div className="rounded-[11px] border border-[#e0e0e0] p-4">
-                <p className="type-caption text-[#7a7a7a]">NASA POWER</p>
-                <p className="mt-2 type-tagline numeric-link text-[#1d1d1f]">
+              <div className="rounded-xl border border-hairline p-4">
+                <p className="type-caption">{t("home_weather_satellite")}</p>
+                <p className="mt-2 type-tagline numeric-link">
                   {((data.nasaPower.windSpeedKmh ?? 0) / 3.6).toFixed(1)} m/s{" "}
                   {data.nasaPower.windDirectionDeg === undefined
                     ? ""
                     : compass(data.nasaPower.windDirectionDeg)}
                 </p>
-                <p className="mt-1 type-caption text-[#7a7a7a]">
+                <p className="mt-1 type-caption">
                   Rain {data.nasaPower.precipitationMm?.toFixed(1) ?? "—"} mm
                 </p>
               </div>
@@ -134,14 +132,13 @@ function WeatherCard() {
         )}
       </div>
 
-      <p className="mt-6 type-fine-print text-[#7a7a7a]">
-        Regional satellite and forecast context.
-      </p>
+      <p className="mt-6 type-fine-print">{t("home_weather_note")}</p>
     </div>
   );
 }
 
 export default function Dashboard() {
+  const { t } = useUiLanguage();
   const [caseCounts, setCaseCounts] = useState({
     total: 0,
     underReview: 0,
@@ -175,46 +172,42 @@ export default function Dashboard() {
   }, []);
 
   return (
-    <div className="min-h-dvh bg-white">
-      <Sidebar subNavTitle="Kinetic Trace" />
+    <div className="min-h-dvh bg-background">
+      <Sidebar subNavTitle={t("home_title")} />
 
       <main>
         <section className="tile-light">
           <div className="content-narrow text-center">
-            <h1 className="type-hero-display text-[#1d1d1f]">Kinetic Trace</h1>
-            <p className="mx-auto mt-3 max-w-xl type-lead text-[#333333]">
-              Environmental evidence for Koshi Province.
-            </p>
+            <h1 className="type-hero-display">{t("home_title")}</h1>
+            <p className="mx-auto mt-3 max-w-xl type-lead">{t("home_tagline")}</p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link href="/reports" className="button-store-hero">
-                Submit a report
+                {t("home_submit_cta")}
               </Link>
               <Link href="/reports?camera=1" className="secondary-button">
-                Take a photo
+                {t("home_photo_cta")}
               </Link>
             </div>
           </div>
 
           <div className="content-narrow mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard title="Reports" value={String(caseCounts.total)} description="Case register" />
-            <StatCard title="Under review" value={String(caseCounts.underReview)} description="New or verified" />
-            <StatCard title="Hotspots" value={String(caseCounts.hotspots)} description="Repeat clusters" />
-            <StatCard title="Approved" value={String(caseCounts.approved)} description="Human-approved" />
+            <StatCard title={t("home_stat_reports")} value={String(caseCounts.total)} description={t("home_stat_reports_desc")} />
+            <StatCard title={t("home_stat_review")} value={String(caseCounts.underReview)} description={t("home_stat_review_desc")} />
+            <StatCard title={t("home_stat_hotspots")} value={String(caseCounts.hotspots)} description={t("home_stat_hotspots_desc")} />
+            <StatCard title={t("home_stat_approved")} value={String(caseCounts.approved)} description={t("home_stat_approved_desc")} />
           </div>
         </section>
 
         <section className="tile-dark">
           <div className="content-narrow text-center">
-            <h2 className="type-display-lg text-white">Environmental map</h2>
-            <p className="mt-2 type-lead text-[#cccccc]">
-              Sunsari–Morang corridor observations.
-            </p>
+            <h2 className="type-display-lg !text-white">{t("home_map_title")}</h2>
+            <p className="mt-2 type-lead !text-white/60">{t("home_map_subtitle")}</p>
             <div className="mt-4">
               <Link
                 href="/map"
-                className="inline-flex min-h-[44px] items-center gap-1 type-body text-[#2997ff]"
+                className="inline-flex min-h-[44px] items-center gap-1 type-body text-skylink"
               >
-                Explore map <ChevronRight size={16} />
+                {t("home_map_cta")} <ChevronRight size={16} />
               </Link>
             </div>
           </div>
@@ -223,13 +216,13 @@ export default function Dashboard() {
             <div className="product-image-frame overflow-hidden">
               <DashboardMap reports={dashboardCases} />
             </div>
-            <div className="mt-5 flex justify-center gap-6 type-caption text-[#cccccc]">
+            <div className="mt-5 flex justify-center gap-6 type-caption !text-white/60">
               <span className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-orange-400" />
                 Air quality
               </span>
               <span className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[#2997ff]" />
+                <span className="h-2 w-2 rounded-full bg-skylink" />
                 Water quality
               </span>
             </div>
@@ -241,24 +234,18 @@ export default function Dashboard() {
             <WeatherCard />
 
             <div className="utility-card">
-              <h2 className="type-tagline text-[#1d1d1f]">Evidence workflow</h2>
-              <p className="mt-1 type-caption text-[#7a7a7a]">
-                Five steps from report to notice
-              </p>
+              <h2 className="type-tagline">{t("home_workflow_title")}</h2>
+              <p className="mt-1 type-caption">{t("home_workflow_subtitle")}</p>
 
               <div className="mt-6 space-y-4">
                 {workflowSteps.map((step) => (
                   <div key={step.number} className="flex items-baseline gap-4">
-                    <span className="type-caption-strong numeric-link text-[#0066cc]">
+                    <span className="type-caption-strong numeric-link text-primary">
                       {step.number}
                     </span>
                     <div>
-                      <span className="type-body-strong text-[#1d1d1f]">
-                        {step.title}
-                      </span>
-                      <span className="ml-2 type-caption text-[#7a7a7a]">
-                        {step.description}
-                      </span>
+                      <span className="type-body-strong">{t(step.titleKey)}</span>
+                      <span className="ml-2 type-caption">{t(step.descriptionKey)}</span>
                     </div>
                   </div>
                 ))}
@@ -269,25 +256,22 @@ export default function Dashboard() {
 
         <section className="tile-dark-2">
           <div className="content-narrow text-center">
-            <h2 className="type-display-lg text-white">
-              Deterministic geometry. Human approval.
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl type-lead-airy text-[#cccccc]">
-              AI structures resident observations. Code computes wind bearings.
-              Every notice requires officer approval.
+            <h2 className="type-display-lg !text-white">{t("home_principle_title")}</h2>
+            <p className="mx-auto mt-4 max-w-2xl type-lead-airy !text-white/60">
+              {t("home_principle_body")}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-6">
               <Link
                 href="/ledger"
-                className="inline-flex items-center gap-1 type-body text-[#2997ff]"
+                className="inline-flex items-center gap-1 type-body text-skylink"
               >
-                Compliance ledger <ChevronRight size={16} />
+                {t("home_principle_ledger")} <ChevronRight size={16} />
               </Link>
               <Link
                 href="/about"
-                className="inline-flex items-center gap-1 type-body text-[#2997ff]"
+                className="inline-flex items-center gap-1 type-body text-skylink"
               >
-                Method &amp; safeguards <ChevronRight size={16} />
+                {t("home_principle_about")} <ChevronRight size={16} />
               </Link>
             </div>
           </div>
@@ -296,12 +280,12 @@ export default function Dashboard() {
         <section className="tile-light">
           <div className="content-narrow">
             <div className="mb-4 flex items-baseline justify-between gap-3">
-              <h2 className="type-display-md text-[#1d1d1f]">Recent reports</h2>
+              <h2 className="type-display-md">{t("home_recent_title")}</h2>
               <Link
                 href="/cases"
-                className="inline-flex min-h-[44px] items-center gap-1 type-body text-[#0066cc]"
+                className="inline-flex min-h-[44px] items-center gap-1 type-body text-primary"
               >
-                View all <ChevronRight size={16} />
+                {t("home_recent_cta")} <ChevronRight size={16} />
               </Link>
             </div>
             <ReportFeed />

@@ -1,38 +1,44 @@
-import Link from "next/link";
+"use client";
 
-const columns = [
+import Link from "next/link";
+import { useUiLanguage, type DictKey } from "@/lib/i18n";
+
+const columns: { headingKey: DictKey; links: { labelKey: DictKey; href: string }[] }[] = [
   {
-    heading: "Platform",
+    headingKey: "footer_platform",
     links: [
-      { label: "Overview", href: "/" },
-      { label: "Submit report", href: "/reports" },
-      { label: "Environmental map", href: "/map" },
-      { label: "Officer sign-in", href: "/admin" },
+      { labelKey: "footer_overview", href: "/" },
+      { labelKey: "footer_submit", href: "/reports" },
+      { labelKey: "footer_map", href: "/map" },
+      { labelKey: "footer_stats", href: "/stats" },
+      { labelKey: "footer_officer", href: "/admin" },
     ],
   },
   {
-    heading: "Evidence",
+    headingKey: "footer_evidence",
     links: [
-      { label: "Case register", href: "/cases" },
-      { label: "Compliance ledger", href: "/ledger" },
-      { label: "Method & safeguards", href: "/about" },
+      { labelKey: "footer_register", href: "/cases" },
+      { labelKey: "footer_ledger", href: "/ledger" },
+      { labelKey: "footer_about", href: "/about" },
     ],
   },
 ];
 
 export default function SiteFooter() {
+  const { t } = useUiLanguage();
+
   return (
-    <footer className="site-footer border-t border-[#e0e0e0]">
+    <footer className="site-footer border-t border-hairline">
       <div className="content-narrow">
         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
           {columns.map((column) => (
-            <div key={column.heading}>
-              <h2 className="type-caption-strong text-[#1d1d1f]">{column.heading}</h2>
+            <div key={column.headingKey}>
+              <h2 className="type-caption-strong">{t(column.headingKey)}</h2>
               <ul className="mt-2">
                 {column.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="type-dense-link text-[#333333]">
-                      {link.label}
+                    <Link href={link.href} className="type-dense-link text-body">
+                      {t(link.labelKey)}
                     </Link>
                   </li>
                 ))}
@@ -41,15 +47,13 @@ export default function SiteFooter() {
           ))}
 
           <div>
-            <h2 className="type-caption-strong text-[#1d1d1f]">Kinetic Minds</h2>
-            <p className="mt-3 type-fine-print leading-5 text-[#7a7a7a]">
-              Koshi Province environmental evidence workflow. Catalyst 2026.
-            </p>
+            <h2 className="type-caption-strong">Kinetic Minds</h2>
+            <p className="mt-3 type-fine-print leading-5">{t("footer_blurb")}</p>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-[#e0e0e0] pt-5 type-fine-print text-[#7a7a7a]">
-          Kinetic Trace · Human-reviewed civic environmental records.
+        <div className="mt-10 border-t border-hairline pt-5 type-fine-print">
+          {t("footer_legal")}
         </div>
       </div>
     </footer>

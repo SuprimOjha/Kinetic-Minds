@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Camera, CheckCircle2, LoaderCircle, MapPin, Mic, Send, X } from "@/components/icons";
 import PageShell from "@/components/PageShell";
+import { useUiLanguage } from "@/lib/i18n";
 import type { CaseRecord } from "@/lib/models";
 
 const LocationPicker = dynamic(() => import("@/components/LocationPicker"), { ssr: false });
@@ -68,8 +69,11 @@ async function compressPhoto(file: Blob): Promise<string> {
   return blobToDataUrl(await canvasToJpeg(canvas));
 }
 
+const maxDetailLength = 4000;
+
 export default function ReportsPage() {
   const router = useRouter();
+  const { t } = useUiLanguage();
   const fileInput = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const cameraStream = useRef<MediaStream | null>(null);
@@ -344,20 +348,28 @@ export default function ReportsPage() {
   }
 
   const visibleCases = cases.filter((item) => filter === "all" || item.status === filter);
+  const statusFilters = [
+    { value: "all", label: t("report_filter_all") },
+    { value: "new", label: t("status_new") },
+    { value: "verified", label: t("status_verified") },
+    { value: "notice drafted", label: t("status_notice_drafted") },
+    { value: "approved", label: t("status_approved") },
+    { value: "rejected", label: t("status_rejected") },
+  ];
 
   return (
     <PageShell
-      title="Submit report"
-      subtitle="Share what you observed, when, and where"
+      title={t("report_title")}
+      subtitle={t("report_subtitle")}
     >
       <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <section className="utility-card">
-          <h2 className="type-tagline text-[#1d1d1f]">Observation</h2>
+          <h2 className="type-tagline">{t("report_observation")}</h2>
 
           {error && (
             <div
               role="alert"
-              className="mt-4 rounded-[11px] border border-red-200 bg-red-50 p-3 type-body text-red-700"
+              className="mt-4 rounded-xl border border-danger/30 bg-danger-soft p-3 type-body text-danger"
             >
               {error}
             </div>
@@ -378,21 +390,24 @@ export default function ReportsPage() {
             </div>
 
             <label className="field xl:col-span-2">
-              <span>Details (English or Nepali)</span>
+              <span>{t("report_details_label")}</span>
               <textarea
                 value={text}
-                onChange={(event) => setText(event.target.value)}
+                onChange={(event) => setText(event.target.value.slice(0, maxDetailLength))}
                 minLength={4}
-                maxLength={4000}
+                maxLength={maxDetailLength}
                 required
                 rows={4}
-                placeholder="Describe what you noticed around you."
+                placeholder={t("report_details_placeholder")}
               />
+              <span className="text-right type-fine-print">
+                {text.length}/{maxDetailLength} {t("report_char_count")}
+              </span>
             </label>
 
             <div className="xl:col-span-2 flex flex-wrap items-center gap-3">
               <label className="field min-w-36 flex-1">
-                <span>Language</span>
+                <span>{t("report_language_label")}</span>
                 <select
                   value={language}
                   onChange={(event) => setLanguage(event.target.value as typeof language)}
@@ -404,15 +419,15 @@ export default function ReportsPage() {
               </label>
               <button type="button" onClick={dictate} className="pearl-button self-end">
                 <Mic size={16} />
-                Dictate
+                {t("report_dictate")}
               </button>
             </div>
 
-            <div className="xl:col-span-2 rounded-[11px] border border-[#e0e0e0] p-4">
+            <div className="xl:col-span-2 rounded-xl border border-hairline p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="type-body-strong text-[#1d1d1f]">Photo</h3>
-                  <p className="mt-0.5 type-caption text-[#7a7a7a]">Optional</p>
+                  <h3 className="type-body-strong">{t("report_photo_title")}</h3>
+                  <p className="mt-0.5 type-caption">{t("report_photo_optional")}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -423,12 +438,12 @@ export default function ReportsPage() {
                   >
                     <Camera size={16} />
                     {cameraLoading
-                      ? "Opening…"
+                      ? t("report_camera_opening")
                       : cameraOpen
-                        ? "Restart"
+                        ? t("report_camera_restart")
                         : photo
-                          ? "Retake"
-                          : "Camera"}
+                          ? t("report_camera_retake")
+                          : t("report_camera")}
                   </button>
                   <button
                     type="button"
@@ -438,7 +453,7 @@ export default function ReportsPage() {
                     }}
                     className="pearl-button"
                   >
-                    {photo ? "Change photo" : "Choose file"}
+                    {photo ? t("report_change_photo") : t("report_choose_file")}
                   </button>
                 </div>
               </div>
@@ -453,14 +468,14 @@ export default function ReportsPage() {
               />
 
               {cameraOpen && (
-                <div className="mt-4 rounded-[11px] bg-[#f5f5f7] p-3">
+                <div className="mt-4 rounded-xl bg-canvas p-3">
                   <video
                     ref={videoRef}
                     autoPlay
                     playsInline
                     muted
                     aria-label="Live camera preview"
-                    className="max-h-80 w-full rounded-[8px] bg-black object-contain"
+                    className="max-h-80 w-full rounded-lg bg-black object-contain"
                   />
                   <div className="mt-3 flex flex-wrap items-end gap-2">
                     {cameraDevices.length > 1 && (
@@ -487,11 +502,11 @@ export default function ReportsPage() {
                       className="primary-button"
                     >
                       <Camera size={16} />
-                      Capture
+                      {t("report_capture")}
                     </button>
                     <button type="button" onClick={closeCamera} className="pearl-button">
                       <X size={16} />
-                      Close
+                      {t("report_close")}
                     </button>
                   </div>
                 </div>
@@ -510,16 +525,16 @@ export default function ReportsPage() {
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate type-body-strong text-[#1d1d1f]">{photoLabel}</p>
+                    <p className="truncate type-body-strong">{photoLabel}</p>
                     <button
                       type="button"
                       onClick={() => {
                         setPhoto(undefined);
                         setPhotoLabel("");
                       }}
-                      className="mt-1 type-caption text-[#0066cc]"
+                      className="mt-1 type-caption text-primary"
                     >
-                      Remove
+                      {t("report_remove")}
                     </button>
                   </div>
                 </div>
@@ -527,7 +542,7 @@ export default function ReportsPage() {
             </div>
 
             <label className="field xl:col-span-2">
-              <span>Time</span>
+              <span>{t("report_time_label")}</span>
               <input
                 type="datetime-local"
                 value={time}
@@ -536,32 +551,32 @@ export default function ReportsPage() {
               />
             </label>
 
-            <div className="xl:col-span-2 rounded-[11px] border border-[#e0e0e0] p-4">
+            <div className="xl:col-span-2 rounded-xl border border-hairline p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="flex items-center gap-1.5 type-body-strong text-[#1d1d1f]">
-                    <MapPin size={16} className="text-[#0066cc]" />
-                    Location
+                  <h3 className="flex items-center gap-1.5 type-body-strong">
+                    <MapPin size={16} className="text-primary" />
+                    {t("report_location_title")}
                   </h3>
-                  <p className="mt-0.5 type-caption text-[#7a7a7a]">{locationMessage}</p>
+                  <p className="mt-0.5 type-caption">{locationMessage}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={locateMe} className="pearl-button">
-                    Use location
+                    {t("report_use_location")}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowPicker((current) => !current)}
                     className="pearl-button"
                   >
-                    {showPicker ? "Hide map" : "Pick on map"}
+                    {showPicker ? t("report_hide_map") : t("report_pick_map")}
                   </button>
                 </div>
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <label className="field">
-                  <span>Latitude</span>
+                  <span>{t("report_latitude")}</span>
                   <input
                     type="number"
                     step="0.000001"
@@ -573,7 +588,7 @@ export default function ReportsPage() {
                   />
                 </label>
                 <label className="field">
-                  <span>Longitude</span>
+                  <span>{t("report_longitude")}</span>
                   <input
                     type="number"
                     step="0.000001"
@@ -601,25 +616,25 @@ export default function ReportsPage() {
               )}
             </div>
 
-            <p className="xl:col-span-2 type-caption text-[#7a7a7a]">
-              Submitted details and photos are restricted to authorized reviewers.
+            <p className="xl:col-span-2 type-caption">
+              {t("report_privacy_note")}
             </p>
 
             <div className="xl:col-span-2">
               <button disabled={busy} className="primary-button w-full sm:w-auto">
                 <Send size={16} />
-                {busy ? "Submitting…" : "Analyze and submit"}
+                {busy ? t("report_submitting") : t("report_analyze")}
               </button>
 
               {busy && (
                 <div className="mt-4" aria-live="polite">
-                  <div className="flex items-center gap-2 type-caption text-[#7a7a7a]">
-                    <LoaderCircle size={14} className="animate-spin text-[#0066cc]" />
-                    {photo ? `Uploading · ${progress}%` : "Analyzing report"}
+                  <div className="flex items-center gap-2 type-caption">
+                    <LoaderCircle size={14} className="animate-spin text-primary" />
+                    {photo ? `${t("report_uploading")} · ${progress}%` : t("report_submitting")}
                   </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#f5f5f7]">
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-canvas">
                     <div
-                      className="h-full rounded-full bg-[#0066cc] transition-all"
+                      className="h-full rounded-full bg-primary transition-all"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -629,20 +644,20 @@ export default function ReportsPage() {
           </form>
 
           {questions.length > 0 && (
-            <div className="mt-6 rounded-[11px] border border-[#e0e0e0] bg-[#f5f5f7] p-4">
-              <h3 className="type-tagline text-[#1d1d1f]">More detail needed</h3>
-              <ul className="mt-2 list-inside list-disc space-y-1 type-body text-[#333333]">
+            <div className="mt-6 rounded-xl border border-hairline bg-canvas p-4">
+              <h3 className="type-tagline">{t("report_followup_title")}</h3>
+              <ul className="mt-2 list-inside list-disc space-y-1 type-body">
                 {questions.map((question) => (
                   <li key={question}>{question}</li>
                 ))}
               </ul>
               <label className="field mt-4">
-                <span>Clarification</span>
+                <span>{t("report_clarification")}</span>
                 <textarea
                   rows={3}
                   value={answer}
                   onChange={(event) => setAnswer(event.target.value)}
-                  placeholder="Add details"
+                  placeholder={t("report_clarification_placeholder")}
                 />
               </label>
               <button
@@ -658,7 +673,7 @@ export default function ReportsPage() {
                 className="primary-button mt-3"
               >
                 <CheckCircle2 size={16} />
-                Continue
+                {t("report_continue")}
               </button>
             </div>
           )}
@@ -666,37 +681,36 @@ export default function ReportsPage() {
 
         <section className="utility-card">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="type-tagline text-[#1d1d1f]">Recent cases</h2>
+            <h2 className="type-tagline">{t("report_recent")}</h2>
             <select
               aria-label="Filter reports"
-              className="min-h-11 rounded-full border border-[#e0e0e0] bg-white px-4 type-caption text-[#1d1d1f]"
+              className="min-h-11 rounded-full border border-hairline bg-surface px-4 type-caption"
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
             >
-              <option value="all">All</option>
-              <option value="new">New</option>
-              <option value="verified">Verified</option>
-              <option value="notice drafted">Notice drafted</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
+              {statusFilters.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </div>
 
-          <div className="divide-y divide-[#e0e0e0]">
+          <div className="divide-y divide-hairline">
             {visibleCases.map((item) => (
               <a href={`/cases/${item.id}`} key={item.id} className="block py-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="type-caption-strong numeric-link text-[#0066cc]">
+                  <span className="type-caption-strong numeric-link text-primary">
                     {item.id}
                   </span>
                   <span className="category-pill">{item.status}</span>
                 </div>
-                <h3 className="mt-1.5 type-body-strong text-[#1d1d1f]">{item.title}</h3>
-                <p className="mt-0.5 type-caption text-[#7a7a7a]">{item.place}</p>
+                <h3 className="mt-1.5 type-body-strong">{item.title}</h3>
+                <p className="mt-0.5 type-caption">{item.place}</p>
               </a>
             ))}
             {visibleCases.length === 0 && (
-              <p className="py-8 type-body text-[#7a7a7a]">No matching reports.</p>
+              <p className="py-8 type-body text-muted">{t("report_recent_empty")}</p>
             )}
           </div>
         </section>

@@ -16,7 +16,7 @@ export default function CaseDetailPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<main className="p-6 type-body text-slate-500">Loading case…</main>}>
+    <Suspense fallback={<main className="p-6 type-body text-muted">Loading case…</main>}>
       <CaseContent params={params} />
     </Suspense>
   );

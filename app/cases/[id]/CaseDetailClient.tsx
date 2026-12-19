@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ArrowLeft, Check, FileDown } from "@/components/icons";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
+import StatusChip from "@/components/StatusChip";
 import type { CaseRecord, Verification, WeatherPoint } from "@/lib/models";
 
 const CaseEvidenceMap = dynamic(() => import("@/components/CaseEvidenceMap"), { ssr: false });
@@ -13,24 +14,24 @@ const CaseEvidenceMap = dynamic(() => import("@/components/CaseEvidenceMap"), { 
 function WeatherReading({ label, reading }: { label: string; reading: WeatherPoint | null }) {
   if (!reading) {
     return (
-      <div className="rounded-[11px] border border-[#e0e0e0] p-4">
-        <p className="type-caption-strong text-[#1d1d1f]">{label}</p>
-        <p className="mt-2 type-caption text-[#7a7a7a]">Unavailable</p>
+      <div className="rounded-xl border border-hairline p-4">
+        <p className="type-caption-strong text-ink">{label}</p>
+        <p className="mt-2 type-caption text-muted">Unavailable</p>
       </div>
     );
   }
   return (
-    <div className="rounded-[11px] border border-[#e0e0e0] p-4">
-      <p className="type-caption-strong text-[#1d1d1f]">{label}</p>
-      <p className="mt-2 type-body-strong numeric-link text-[#1d1d1f]">
+    <div className="rounded-xl border border-hairline p-4">
+      <p className="type-caption-strong text-ink">{label}</p>
+      <p className="mt-2 type-body-strong numeric-link text-ink">
         {reading.windSpeedKmh?.toFixed(1) ?? "—"} km/h · {reading.windDirectionDeg ?? "—"}°
       </p>
-      <p className="mt-1 type-caption text-[#7a7a7a]">
+      <p className="mt-1 type-caption text-muted">
         {reading.temperatureC !== undefined
           ? `${reading.temperatureC.toFixed(1)}°C · ${reading.humidityPct}% humidity`
           : `Rain ${reading.precipitationMm?.toFixed(1) ?? "—"} mm`}
       </p>
-      <p className="mt-2 break-words type-fine-print text-[#7a7a7a]">
+      <p className="mt-2 break-words type-fine-print text-muted">
         {reading.source} · {reading.observedAt}
       </p>
     </div>
@@ -121,7 +122,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
   if (loading) {
     return (
       <PageShell title="Case" subtitle="Loading evidence">
-        <div className="utility-card type-body text-[#7a7a7a]">Loading…</div>
+        <div className="utility-card type-body text-muted">Loading…</div>
       </PageShell>
     );
   }
@@ -130,12 +131,12 @@ export default function CaseDetailClient({ id }: { id: string }) {
     return (
       <PageShell title="Case unavailable">
         <div className="utility-card">
-          <p role="alert" className="type-body text-red-700">
+          <p role="alert" className="type-body text-danger">
             {error || "Case not found."}
           </p>
           <Link
             href="/cases"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 type-body text-[#0066cc]"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 type-body text-primary"
           >
             <ArrowLeft size={16} />
             Cases
@@ -157,15 +158,13 @@ export default function CaseDetailClient({ id }: { id: string }) {
           <ArrowLeft size={16} />
           All cases
         </Link>
-        <span className="rounded-full border border-[#e0e0e0] bg-white px-4 py-1.5 type-caption-strong capitalize text-[#1d1d1f]">
-          {record.status}
-        </span>
+        <StatusChip status={record.status} />
       </div>
 
       {error && (
         <p
           role="alert"
-          className="mb-6 rounded-[11px] border border-red-200 bg-red-50 p-4 type-body text-red-700"
+          className="mb-6 rounded-xl border border-danger/30 bg-danger-soft p-4 type-body text-danger"
         >
           {error}
         </p>
@@ -173,7 +172,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
       {message && (
         <p
           role="status"
-          className="mb-6 rounded-[11px] border border-[#e0e0e0] bg-white p-4 type-body text-[#0066cc]"
+          className="mb-6 rounded-xl border border-hairline bg-surface p-4 type-body text-primary"
         >
           {message}
         </p>
@@ -182,10 +181,10 @@ export default function CaseDetailClient({ id }: { id: string }) {
       <div className="grid gap-6 pb-24 xl:grid-cols-[1.05fr_0.95fr]">
         <div className="space-y-6">
           <section className="utility-card">
-            <h2 className="type-tagline text-[#1d1d1f]">Reported facts</h2>
+            <h2 className="type-tagline text-ink">Reported facts</h2>
 
             {record.imageCloudinaryPublicId && (
-              <div className="product-image-frame relative mt-5 h-80 w-full overflow-hidden bg-white">
+              <div className="product-image-frame relative mt-5 h-80 w-full overflow-hidden bg-surface">
                 <Image
                   unoptimized
                   fill
@@ -197,7 +196,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
               </div>
             )}
 
-            <blockquote className="mt-5 rounded-[11px] bg-[#f5f5f7] p-4 type-body text-[#1d1d1f]">
+            <blockquote className="mt-5 rounded-xl bg-canvas p-4 type-body text-ink">
               {record.text}
             </blockquote>
 
@@ -227,7 +226,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
             {record.extraction.symptoms.length > 0 && (
               <div className="mt-5">
                 <span className="detail-label">Details</span>
-                <ul className="mt-1 list-inside list-disc space-y-1 type-body text-[#333333]">
+                <ul className="mt-1 list-inside list-disc space-y-1 type-body text-body">
                   {record.extraction.symptoms.map((item, index) => (
                     <li key={`${item}-${index}`}>{item}</li>
                   ))}
@@ -235,14 +234,14 @@ export default function CaseDetailClient({ id }: { id: string }) {
               </div>
             )}
 
-            <div className="mt-5 rounded-[11px] border border-[#e0e0e0] p-4">
+            <div className="mt-5 rounded-xl border border-hairline p-4">
               <span className="detail-label">Summary</span>
-              <p className="type-body text-[#1d1d1f]">{record.evidenceSummary}</p>
+              <p className="type-body text-ink">{record.evidenceSummary}</p>
             </div>
           </section>
 
           <section className="utility-card">
-            <h2 className="type-tagline text-[#1d1d1f]">Weather context</h2>
+            <h2 className="type-tagline text-ink">Weather context</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <WeatherReading label="Open-Meteo" reading={record.weather.forecast} />
               <WeatherReading label="NASA POWER" reading={record.weather.nasaPower} />
@@ -251,11 +250,11 @@ export default function CaseDetailClient({ id }: { id: string }) {
 
           <section className="utility-card">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="type-tagline text-[#1d1d1f]">Candidate source zones</h2>
+              <h2 className="type-tagline text-ink">Candidate source zones</h2>
               <span className="category-pill">{record.candidateConfidence}</span>
             </div>
 
-            <div className="mt-4 overflow-hidden rounded-[8px]">
+            <div className="mt-4 overflow-hidden rounded-lg">
               <CaseEvidenceMap record={record} />
             </div>
 
@@ -263,27 +262,27 @@ export default function CaseDetailClient({ id }: { id: string }) {
               {record.candidates.map((candidate) => (
                 <div
                   key={candidate.industryId}
-                  className="rounded-[11px] border border-[#e0e0e0] p-4"
+                  className="rounded-xl border border-hairline p-4"
                 >
                   <div className="flex flex-wrap justify-between gap-2">
-                    <span className="type-body-strong text-[#1d1d1f]">{candidate.name}</span>
-                    <span className="type-caption numeric-link text-[#0066cc]">
+                    <span className="type-body-strong text-ink">{candidate.name}</span>
+                    <span className="type-caption numeric-link text-primary">
                       {(candidate.probability * 100).toFixed(0)}%
                     </span>
                   </div>
-                  <div className="mt-2 h-1.5 rounded-full bg-[#f5f5f7]">
+                  <div className="mt-2 h-1.5 rounded-full bg-canvas">
                     <div
-                      className="h-1.5 rounded-full bg-[#0066cc]"
+                      className="h-1.5 rounded-full bg-primary"
                       style={{ width: `${candidate.probability * 100}%` }}
                     />
                   </div>
-                  <p className="mt-2 type-caption text-[#7a7a7a]">
+                  <p className="mt-2 type-caption text-muted">
                     {candidate.distanceKm.toFixed(1)} km · {candidate.bearingDeg}°
                   </p>
                 </div>
               ))}
               {record.candidates.length === 0 && (
-                <p className="rounded-[11px] bg-[#f5f5f7] p-4 type-body text-[#7a7a7a]">
+                <p className="rounded-xl bg-canvas p-4 type-body text-muted">
                   No candidate zones in upwind cone.
                 </p>
               )}
@@ -293,17 +292,17 @@ export default function CaseDetailClient({ id }: { id: string }) {
 
         <div className="space-y-6">
           <section className="utility-card">
-            <h2 className="type-tagline text-[#1d1d1f]">Authority &amp; cluster</h2>
+            <h2 className="type-tagline text-ink">Authority &amp; cluster</h2>
             {record.authority && (
-              <div className="mt-4 rounded-[11px] border border-[#e0e0e0] p-4">
+              <div className="mt-4 rounded-xl border border-hairline p-4">
                 <span className="detail-label">Nearest authority</span>
-                <p className="type-body-strong text-[#1d1d1f]">{record.authority.name}</p>
-                <p className="mt-1 type-caption text-[#7a7a7a]">{record.authority.scope}</p>
+                <p className="type-body-strong text-ink">{record.authority.name}</p>
+                <p className="mt-1 type-caption text-muted">{record.authority.scope}</p>
               </div>
             )}
-            <div className="mt-4 rounded-[11px] border border-[#e0e0e0] p-4">
+            <div className="mt-4 rounded-xl border border-hairline p-4">
               <span className="detail-label">500 m / 6 h window</span>
-              <p className="type-body text-[#1d1d1f]">
+              <p className="type-body text-ink">
                 {record.cluster.count} report(s)
                 {record.cluster.isHotspot ? " · Hotspot flagged" : ""}
               </p>
@@ -312,7 +311,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
 
           {canReview && record.status !== "approved" && record.status !== "rejected" && (
             <section className="utility-card">
-              <h2 className="type-tagline text-[#1d1d1f]">Reject case</h2>
+              <h2 className="type-tagline text-ink">Reject case</h2>
               <label className="field mt-4">
                 <span>Reason</span>
                 <textarea
@@ -335,15 +334,15 @@ export default function CaseDetailClient({ id }: { id: string }) {
 
           {canReview && (
             <section className="utility-card">
-              <h2 className="type-tagline text-[#1d1d1f]">Human verification</h2>
+              <h2 className="type-tagline text-ink">Human verification</h2>
               <div className="mt-4 space-y-3">
                 {checklist.map((item, index) => (
                   <label
                     key={item.item}
-                    className="flex min-h-11 items-start gap-3 rounded-[11px] border border-[#e0e0e0] p-3 type-body text-[#1d1d1f]"
+                    className="flex min-h-11 items-start gap-3 rounded-xl border border-hairline p-3 type-body text-ink"
                   >
                     <input
-                      className="mt-1.5 h-4 w-4 accent-[#0066cc]"
+                      className="mt-1.5 h-4 w-4 accent-primary"
                       type="checkbox"
                       checked={item.checked}
                       onChange={(event) =>
@@ -388,14 +387,14 @@ export default function CaseDetailClient({ id }: { id: string }) {
           {(canReview || record.notice?.status === "approved") && (
             <section className="utility-card">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="type-tagline text-[#1d1d1f]">Formal notice</h2>
+                <h2 className="type-tagline text-ink">Formal notice</h2>
                 {record.notice && (
                   <span className="category-pill">{record.notice.status}</span>
                 )}
               </div>
 
               {!record.notice && (
-                <p className="mt-3 type-body text-[#7a7a7a]">
+                <p className="mt-3 type-body text-muted">
                   Complete verification before drafting a notice.
                 </p>
               )}
@@ -423,15 +422,15 @@ export default function CaseDetailClient({ id }: { id: string }) {
                     </>
                   ) : (
                     <>
-                      <div className="rounded-[11px] border border-[#e0e0e0] p-4">
+                      <div className="rounded-xl border border-hairline p-4">
                         <span className="detail-label">नेपाली</span>
-                        <p className="whitespace-pre-wrap type-body text-[#1d1d1f]">
+                        <p className="whitespace-pre-wrap type-body text-ink">
                           {record.notice.nepali}
                         </p>
                       </div>
-                      <div className="rounded-[11px] border border-[#e0e0e0] p-4">
+                      <div className="rounded-xl border border-hairline p-4">
                         <span className="detail-label">English</span>
-                        <p className="whitespace-pre-wrap type-body text-[#1d1d1f]">
+                        <p className="whitespace-pre-wrap type-body text-ink">
                           {record.notice.english}
                         </p>
                       </div>
@@ -439,7 +438,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
                   )}
 
                   {record.notice.approver && (
-                    <p className="type-caption text-[#7a7a7a]">
+                    <p className="type-caption text-muted">
                       Approved by {record.notice.approver}
                     </p>
                   )}
@@ -479,23 +478,22 @@ export default function CaseDetailClient({ id }: { id: string }) {
 
           <section className="utility-card">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="type-tagline text-[#1d1d1f]">Timeline</h2>
+              <h2 className="type-tagline text-ink">Timeline</h2>
               <button onClick={() => window.print()} className="pearl-button">
                 <FileDown size={16} />
                 Print
               </button>
             </div>
 
-            <ol className="mt-4 space-y-4">
+            <ol className="audit-trail mt-4 space-y-4">
               {record.timeline.map((item, index) => (
-                <li key={`${item.status}-${item.at}-${index}`} className="flex gap-3">
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#0066cc]" />
+                <li key={`${item.status}-${item.at}-${index}`}>
                   <div>
-                    <p className="type-body-strong capitalize text-[#1d1d1f]">
+                    <p className="type-body-strong capitalize">
                       {item.status}
                     </p>
-                    <p className="type-caption text-[#333333]">{item.note}</p>
-                    <time className="type-fine-print text-[#7a7a7a]">
+                    <p className="type-caption">{item.note}</p>
+                    <time className="type-fine-print">
                       {new Date(item.at).toLocaleString()}
                     </time>
                   </div>
@@ -511,7 +509,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
           <div className="content-narrow flex w-full flex-wrap items-center justify-between gap-3">
             {!record.notice && (
               <>
-                <span className="type-body text-[#1d1d1f]">{record.id}</span>
+                <span className="type-body text-ink">{record.id}</span>
                 <button
                   type="button"
                   disabled={busy || record.status !== "verified"}
@@ -525,7 +523,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
 
             {record.notice?.status === "draft" && (
               <>
-                <span className="type-caption text-[#7a7a7a]">
+                <span className="type-caption text-muted">
                   Attributed to your signed-in officer profile
                 </span>
                 <button
@@ -540,7 +538,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
             )}
 
             {record.notice?.status === "approved" && (
-              <p className="w-full text-center type-body-strong text-[#0066cc]">
+              <p className="w-full text-center type-body-strong text-primary">
                 Notice approved
               </p>
             )}
@@ -550,9 +548,9 @@ export default function CaseDetailClient({ id }: { id: string }) {
 
       {!canReview && record.status !== "approved" && (
         <div className="utility-card mb-6">
-          <p className="type-body text-[#333333]">
+          <p className="type-body text-body">
             Public tracking view. Review actions require{" "}
-            <Link href="/admin" className="text-[#0066cc]">
+            <Link href="/admin" className="text-primary">
               officer sign-in
             </Link>
             .

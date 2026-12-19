@@ -141,15 +141,15 @@ export default function EnvironmentalMap({ reports }: { reports: CaseRecord[] })
             type="button"
             aria-label="Close report summary"
             onClick={() => setSelected(null)}
-            className="float-right min-h-11 px-3 type-button-utility text-[#0066cc]"
+            className="float-right min-h-11 px-3 type-button-utility text-primary"
           >
             Close
           </button>
-          <p className="type-caption-strong numeric-link text-[#0066cc]">
+          <p className="type-caption-strong numeric-link text-primary">
             {selected.id} · {selected.status}
           </p>
-          <h3 className="mt-1 type-body-strong text-[#1d1d1f]">{selected.title}</h3>
-          <p className="mt-1 type-caption text-[#7a7a7a]">
+          <h3 className="mt-1 type-body-strong text-ink">{selected.title}</h3>
+          <p className="mt-1 type-caption text-muted">
             {selected.place} · {selected.extraction.source_category.replaceAll("_", " ")}
           </p>
         </div>
