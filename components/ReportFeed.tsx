@@ -8,17 +8,19 @@ import type { CaseRecord } from "@/lib/models";
 export default function ReportFeed() {
   const [reports, setReports] = useState<CaseRecord[]>([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch("/api/cases").then(async (response) => {
       if (!response.ok) throw new Error("Could not load reports.");
       const data = await response.json() as { cases: CaseRecord[] };
       setReports(data.cases.slice(0, 5));
-    }).catch(() => setError("Recent reports are temporarily unavailable."));
+    }).catch(() => setError("Recent reports are temporarily unavailable.")).finally(() => setLoading(false));
   }, []);
 
   if (error) return <p className="py-4 type-body text-slate-500">{error}</p>;
-  if (reports.length === 0) return <p className="py-4 type-body text-slate-500">Loading demonstration reports…</p>;
+  if (loading) return <div className="space-y-3 py-4" aria-label="Loading recent reports">{[0, 1, 2].map((item) => <div key={item} className="h-14 animate-pulse rounded-lg bg-slate-100" />)}</div>;
+  if (reports.length === 0) return <p className="py-4 type-body text-slate-500">No reports have been submitted yet. <Link href="/reports" className="text-emerald-700 underline">Submit the first report</Link>.</p>;
 
   return (
     <div className="divide-y divide-slate-100">
