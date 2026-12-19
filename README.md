@@ -1,4 +1,27 @@
-# Kinetic Trace
+<div align="center">
+  <p>
+    <img src="assets/Kinetic Minds Orbital Logo.png" alt="Kinetic Minds team logo" width="340" />
+    &nbsp;&nbsp;
+    <img src="assets/Kinetic Trace Futuristic Logo.png" alt="Kinetic Trace project logo" width="340" />
+  </p>
+
+  # Kinetic Trace
+
+  ### Observe. Report. Protect.
+
+  **A community-driven environmental monitoring and anonymous pollution reporting platform.**
+
+  **Catalyst 2026 Hackathon · Developed by Kinetic Minds**
+
+  ![Status](https://img.shields.io/badge/Status-Hackathon_MVP-orange?style=for-the-badge)
+  ![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+  ![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)
+  ![Privacy](https://img.shields.io/badge/Reporting-Anonymous-2E8B57?style=for-the-badge)
+  ![Data](https://img.shields.io/badge/Data-Synthetic-lightgrey?style=for-the-badge)
+</div>
+
+---
+
 
 Kinetic Trace is a civic-tech evidence workflow by Kinetic Minds for environmental observations in the Sunsari–Morang corridor. It helps residents submit a report and helps authorized reviewers organize a case file. It does not determine legal responsibility, measure pollution, or automatically send notices.
 
