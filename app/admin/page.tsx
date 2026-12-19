@@ -93,6 +93,21 @@ export default function AdminPage() {
       setBusy(false);
     }
   }
+  async function seedDemo() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/seed-demo", { method: "POST" });
+      const data = await response.json() as { error?: string; inserted?: number };
+      if (!response.ok) throw new Error(data.error ?? "Demo seeding failed.");
+      await loadWorkspace();
+      setError(`Demo seed complete. ${data.inserted ?? 0} new records inserted; existing IDs were preserved.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Demo seeding failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const authorities = useMemo(() => [...new Set(cases.map((item) => item.authority?.name).filter((name): name is string => Boolean(name)))].sort(), [cases]);
   const filtered = useMemo(() => cases
@@ -142,7 +157,7 @@ export default function AdminPage() {
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div><Link href="/" className="type-caption text-emerald-800 underline">Kinetic Trace</Link><h1 className="type-tagline text-slate-900">Officer workspace</h1><p className="type-caption text-slate-500">{officer.displayName || officer.email} · {officer.role} {officer.isDemo && "· DEMO DATA ONLY"}</p></div>
-          <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setGuided((value) => !value); setStep(0); }} className="secondary-button">{guided ? "Close guided demo" : "Guided demo mode"}</button>{officer.role === "admin" && !officer.isDemo && <button type="button" disabled={busy} onClick={() => void resetDemo()} className="secondary-button">Reset demo data</button>}<button type="button" disabled={busy} onClick={() => void signOut()} className="secondary-button">Sign out</button></div>
+          <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setGuided((value) => !value); setStep(0); }} className="secondary-button">{guided ? "Close guided demo" : "Guided demo mode"}</button>{officer.role === "admin" && !officer.isDemo && <><button type="button" disabled={busy} onClick={() => void seedDemo()} className="secondary-button">Seed demo data</button><button type="button" disabled={busy} onClick={() => void resetDemo()} className="secondary-button">Reset demo data</button></>}<button type="button" disabled={busy} onClick={() => void signOut()} className="secondary-button">Sign out</button></div>
         </div>
       </header>
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
