@@ -25,6 +25,14 @@ export const extractionSchema = z.object({
   language: z.enum(["English", "Nepali", "Both"]),
 });
 
+export const verificationInputSchema = z.object({
+  note: z.string().trim().min(3).max(1200),
+  checklist: z.array(z.object({
+    item: z.string().trim().min(1).max(160),
+    checked: z.boolean(),
+  })).length(4),
+});
+
 export type Extraction = z.infer<typeof extractionSchema>;
 export type ReportInput = z.infer<typeof reportInputSchema>;
 
