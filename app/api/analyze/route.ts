@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import industries from "@/data/industries.demo.json";
 import { assignNearestAuthority } from "@/lib/authority";
 import { findNearbyCluster } from "@/lib/cluster";
-import { reportInputSchema, type CaseRecord, type ReportInput } from "@/lib/models";
-import { demoWeatherContext, listCases, makeFallbackExtraction, saveCase } from "@/lib/repository";
+import { reportInputSchema, type CaseRecord, type ReportInput, type WeatherContext } from "@/lib/models";
+import { listCases, makeFallbackExtraction, saveCase } from "@/lib/repository";
 import { rankUpwindCandidates } from "@/lib/upwind";
 import { analyzeImage, summarizeEvidence } from "@/lib/zai";
 import { getWeatherContext } from "@/lib/weather";
@@ -80,22 +80,30 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  let weather = demoWeatherContext;
+  let weather: WeatherContext;
   try {
     weather = await getWeatherContext(input.latitude, input.longitude, input.time);
   } catch (error) {
-    console.error("Weather request failed; using labelled fixture", error);
+    console.error("Weather context unavailable", error);
+    weather = {
+      forecast: null,
+      nasaPower: null,
+      firms: { status: "unavailable", detections: [], checkedAt: new Date().toISOString() },
+      simulated: false,
+      lowConfidence: true,
+      windUsed: "unavailable",
+    };
   }
   const forecast = weather.forecast;
-  const windFrom = forecast?.windDirectionDeg ?? 315;
-  const windSpeed = forecast?.windSpeedKmh ?? 8;
   const industryList = industries as { id: string; name: string; latitude: number; longitude: number }[];
-  const candidates = rankUpwindCandidates(
-    { latitude: input.latitude, longitude: input.longitude },
-    windFrom,
-    windSpeed,
-    industryList,
-  );
+  const candidates = forecast?.windDirectionDeg !== undefined && forecast.windSpeedKmh !== undefined
+    ? rankUpwindCandidates(
+        { latitude: input.latitude, longitude: input.longitude },
+        forecast.windDirectionDeg,
+        forecast.windSpeedKmh,
+        industryList,
+      )
+    : { candidates: [], confidence: "low" as const };
   const existingCases = await listCases();
   const clusterReports = existingCases.map((item) => ({
       id: item.id,

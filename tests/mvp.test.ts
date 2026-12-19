@@ -3,6 +3,7 @@ import { extractionSchema, reportInputSchema, verificationInputSchema } from "..
 import { findNearbyCluster } from "../lib/cluster";
 import { angularDifference, bearingDegrees, distanceKm, rankUpwindCandidates } from "../lib/upwind";
 import { getOpenMeteo } from "../lib/weather/openMeteo";
+import { parseFirmsCsv } from "../lib/weather/firms";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -113,6 +114,26 @@ describe("deterministic upwind ranking", () => {
     }]);
     expect(result.candidates.length).toBe(2);
     expect(result.candidates.reduce((sum, item) => sum + item.probability, 0)).toBeCloseTo(1);
+  });
+});
+
+describe("NASA FIRMS CSV filtering", () => {
+  it("keeps only detections within 10 km and the preceding 24 hours", () => {
+    const csv = [
+      "latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_ti5,frp,daynight",
+      "26.4530,87.2720,300,1,1,2026-12-19,0300,N,VIIRS,nominal,2,280,4.2,D",
+      "26.7000,87.2720,300,1,1,2026-12-19,0300,N,VIIRS,high,2,280,8.1,D",
+      "26.4530,87.2720,300,1,1,2026-12-18,0100,N,VIIRS,low,2,280,2.1,D",
+    ].join("\n");
+    const detections = parseFirmsCsv(csv, origin, "2026-12-19T12:00:00.000Z");
+    expect(detections).toHaveLength(1);
+    expect(detections[0].confidence).toBe("nominal");
+    expect(detections[0].fireRadiativePower).toBe(4.2);
+  });
+
+  it("returns no detections for a header-only response", () => {
+    const csv = "latitude,longitude,acq_date,acq_time,confidence,satellite";
+    expect(parseFirmsCsv(csv, origin, "2026-12-19T12:00:00.000Z")).toEqual([]);
   });
 });
 

@@ -57,9 +57,26 @@ export type WeatherPoint = {
   simulated: boolean;
 };
 
+export type FirmsDetection = {
+  latitude: number;
+  longitude: number;
+  acquiredAt: string;
+  confidence: string;
+  satellite: string;
+  distanceKm: number;
+  fireRadiativePower?: number;
+};
+
+export type FirmsSummary = {
+  status: "detections" | "no_detections" | "not_configured" | "unavailable";
+  detections: FirmsDetection[];
+  checkedAt: string;
+};
+
 export type WeatherContext = {
   forecast: WeatherPoint | null;
   nasaPower: WeatherPoint | null;
+  firms?: FirmsSummary;
   simulated: boolean;
   lowConfidence: boolean;
   windUsed: "Open-Meteo" | "SIMULATED" | "unavailable";

@@ -249,6 +249,34 @@ export default function CaseDetailClient({ id }: { id: string }) {
           </section>
 
           <section className="utility-card">
+            <h2 className="type-tagline text-ink">NASA FIRMS thermal detections</h2>
+            <p className="mt-2 type-caption text-muted">
+              Satellite thermal-anomaly observations within 10 km and 24 hours of the report time.
+              Coverage is intermittent; absence of a detection does not rule out an event.
+            </p>
+            {!record.weather.firms || record.weather.firms.status === "not_configured" ? (
+              <p className="mt-3 type-body text-muted">NASA FIRMS is not configured. Add NASA_FIRMS_MAP_KEY to the server environment to enable this check.</p>
+            ) : record.weather.firms.status === "unavailable" ? (
+              <p className="mt-3 type-body text-muted">NASA FIRMS unavailable. No satellite conclusion can be drawn.</p>
+            ) : record.weather.firms.status === "no_detections" ? (
+              <p className="mt-3 type-body text-muted">No qualifying thermal detections returned for this search window. This is not evidence that no event occurred.</p>
+            ) : (
+              <div className="mt-3 space-y-2">
+                <p className="type-body-strong text-ink">{record.weather.firms.detections.length} qualifying detection(s)</p>
+                {record.weather.firms.detections.map((detection, index) => (
+                  <div key={`${detection.acquiredAt}-${index}`} className="rounded-lg border border-hairline p-3">
+                    <p className="type-body-strong text-ink">{detection.satellite} · {detection.confidence} confidence</p>
+                    <p className="mt-1 type-caption text-muted">
+                      {detection.distanceKm.toFixed(1)} km away · {detection.acquiredAt.replace("T", " ").replace("Z", " UTC")}
+                      {detection.fireRadiativePower !== undefined ? ` · FRP ${detection.fireRadiativePower}` : ""}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="utility-card">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="type-tagline text-ink">Candidate source zones</h2>
               <span className="category-pill">{record.candidateConfidence}</span>

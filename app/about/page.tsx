@@ -64,6 +64,7 @@ export default function AboutPage() {
             <li>AI structures resident text and optional photo details as suggestions.</li>
             <li>Wind bearings, distances, and candidate scores are computed deterministically.</li>
             <li>Weather context uses Open-Meteo and NASA POWER regional products.</li>
+            <li>NASA FIRMS thermal detections are an optional, intermittent satellite signal; no detection does not rule out an event. Configure the server-only NASA_FIRMS_MAP_KEY to enable this check.</li>
             <li>An authorized officer verifies the checklist and approves every notice.</li>
           </ul>
         </section>

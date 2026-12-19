@@ -1,4 +1,5 @@
 import type { WeatherContext, WeatherPoint } from "@/lib/models";
+import { getFirmsDetections } from "@/lib/weather/firms";
 import { getNasaPower } from "@/lib/weather/nasaPower";
 import { getOpenMeteo } from "@/lib/weather/openMeteo";
 
@@ -31,27 +32,36 @@ function angularDifference(a: number, b: number): number {
 }
 
 export async function getWeatherContext(lat: number, lon: number, time: string): Promise<WeatherContext> {
-  let forecast: WeatherPoint;
-  let nasaPower: WeatherPoint;
   if (useFixtures) {
-    forecast = fixture("forecast", time);
-    nasaPower = fixture("nasa", time);
-  } else {
-    const [forecastResult, nasaResult] = await Promise.allSettled([
-      getOpenMeteo(lat, lon, time),
-      getNasaPower(lat, lon, time),
-    ]);
-    forecast = forecastResult.status === "fulfilled" ? forecastResult.value : fixture("forecast", time);
-    nasaPower = nasaResult.status === "fulfilled" ? nasaResult.value : fixture("nasa", time);
+    return {
+      forecast: fixture("forecast", time),
+      nasaPower: fixture("nasa", time),
+      firms: { status: "not_configured", detections: [], checkedAt: new Date().toISOString() },
+      simulated: true,
+      lowConfidence: true,
+      windUsed: "SIMULATED",
+    };
   }
-  const lowConfidence = forecast.simulated || nasaPower.simulated ||
+
+  const [forecastResult, nasaResult, firmsResult] = await Promise.allSettled([
+    getOpenMeteo(lat, lon, time),
+    getNasaPower(lat, lon, time),
+    getFirmsDetections(lat, lon, time),
+  ]);
+  const forecast = forecastResult.status === "fulfilled" ? forecastResult.value : null;
+  const nasaPower = nasaResult.status === "fulfilled" ? nasaResult.value : null;
+  const firms = firmsResult.status === "fulfilled"
+    ? firmsResult.value
+    : { status: "unavailable" as const, detections: [], checkedAt: new Date().toISOString() };
+  const lowConfidence = !forecast || !nasaPower ||
     (forecast.windDirectionDeg !== undefined && nasaPower.windDirectionDeg !== undefined &&
       angularDifference(forecast.windDirectionDeg, nasaPower.windDirectionDeg) > 60);
   return {
     forecast,
     nasaPower,
-    simulated: forecast.simulated || nasaPower.simulated,
+    firms,
+    simulated: false,
     lowConfidence,
-    windUsed: forecast.simulated ? "SIMULATED" : "Open-Meteo",
+    windUsed: forecast ? "Open-Meteo" : "unavailable",
   };
 }
