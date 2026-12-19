@@ -19,7 +19,7 @@ export default function AboutPage() {
         <section className="panel">
           <h2 className="type-tagline text-slate-900">Why clean air matters</h2>
           <p className="mt-3 type-body text-slate-600">
-            The World Bank's June 2025 Nepal assessment identifies air pollution as the country's leading risk factor for death and disability. It reports about 26,000 premature deaths annually, an average life-expectancy reduction of 3.4 years, and an economic cost above 6% of GDP.
+            The World Bank&apos;s June 2025 Nepal assessment identifies air pollution as the country&apos;s leading risk factor for death and disability. It reports about 26,000 premature deaths annually, an average life-expectancy reduction of 3.4 years, and an economic cost above 6% of GDP.
           </p>
           <p className="mt-3 type-body text-slate-600">
             The 2025 Air Quality Life Index identifies Koshi as Nepal's second most polluted province and estimates that residents could gain about 3.6 years of life expectancy if particulate pollution were reduced to the WHO guideline.
