@@ -1,93 +1,256 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CheckCircle2, MapPin, Send } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Camera, CheckCircle2, LoaderCircle, MapPin, Mic, Send } from "lucide-react";
 import PageShell from "@/components/PageShell";
-import { reportSchema, type CommunityReport } from "@/lib/models";
-import { loadReports, saveReport } from "@/lib/storage";
+import type { CaseRecord } from "@/lib/models";
+
+const LocationPicker = dynamic(() => import("@/components/LocationPicker"), { ssr: false });
+
+type SpeechResult = { transcript: string };
+type SpeechLike = {
+  lang: string;
+  interimResults: boolean;
+  onresult: ((event: { results: ArrayLike<ArrayLike<SpeechResult>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+};
+type SpeechWindow = Window & {
+  SpeechRecognition?: new () => SpeechLike;
+  webkitSpeechRecognition?: new () => SpeechLike;
+};
+
+function localDateTimeValue() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60_000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 16);
+}
+
+async function compressPhoto(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("This browser could not prepare the photo. Try another image.");
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Photo compression failed. Please choose another photo.")), "image/jpeg", 0.8);
+  });
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read the compressed photo."));
+    reader.onerror = () => reject(new Error("Could not read the compressed photo."));
+    reader.readAsDataURL(blob);
+  });
+}
 
 export default function ReportsPage() {
-  const [reports, setReports] = useState<CommunityReport[]>([]);
-  const [submitted, setSubmitted] = useState(false);
+  const router = useRouter();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [cases, setCases] = useState<CaseRecord[]>([]);
+  const [text, setText] = useState("");
+  const [language, setLanguage] = useState<"English" | "Nepali" | "Both">("Both");
+  const [latitude, setLatitude] = useState(26.4525);
+  const [longitude, setLongitude] = useState(87.2718);
+  const [time, setTime] = useState(localDateTimeValue);
+  const [photo, setPhoto] = useState<string>();
+  const [photoLabel, setPhotoLabel] = useState("");
+  const [locationMessage, setLocationMessage] = useState("Biratnagar demo location. Allow location access or select a point on the map.");
+  const [showPicker, setShowPicker] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [questions, setQuestions] = useState<string[]>([]);
+  const [answer, setAnswer] = useState("");
+  const [filter, setFilter] = useState("all");
 
-  useEffect(() => setReports(loadReports()), []);
+  useEffect(() => {
+    fetch("/api/cases").then(async (response) => {
+      if (!response.ok) throw new Error("Could not load reports.");
+      const data = await response.json() as { cases: CaseRecord[] };
+      setCases(data.cases);
+    }).catch(() => setError("Past reports could not load. Refresh to try again."));
+  }, []);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("camera") === "1") {
+      window.setTimeout(() => fileInput.current?.click(), 350);
+    }
+  }, []);
+
+  async function pickPhoto(file?: File) {
+    setError("");
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Choose an image file from your camera or photo library.");
+      return;
+    }
+    try {
+      setPhoto(await compressPhoto(file));
+      setPhotoLabel(file.name);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The photo could not be prepared.");
+    }
+  }
+
+  function locateMe() {
+    if (!navigator.geolocation) {
+      setLocationMessage("Location is not supported by this browser. Pick a point on the map or enter coordinates.");
+      setShowPicker(true);
+      return;
+    }
+    setLocationMessage("Requesting location permission…");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLatitude(position.coords.latitude);
+        setLongitude(position.coords.longitude);
+        setLocationMessage("Location set from your device. Check that the pin is accurate.");
+      },
+      (reason) => {
+        setLocationMessage(reason.code === reason.PERMISSION_DENIED
+          ? "Location permission was not granted. You can pick a point on the map or enter coordinates."
+          : "Could not determine location. Pick a point on the map or enter coordinates.");
+        setShowPicker(true);
+      },
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 },
+    );
+  }
+
+  function dictate() {
+    const SpeechRecognition = (window as SpeechWindow).SpeechRecognition ?? (window as SpeechWindow).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setError("Voice dictation is not supported in this browser. You can type your report instead.");
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = language === "Nepali" ? "ne-NP" : "en-US";
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      const transcript = Array.from(event.results).map((result) => result[0]?.transcript ?? "").join(" ");
+      setText((current) => `${current}${current ? " " : ""}${transcript}`);
+    };
+    recognition.onerror = () => setError("Voice input did not work. Please type your report.");
+    recognition.start();
+  }
+
+  async function sendReport(reportText: string) {
+    setBusy(true);
+    setProgress(photo ? 25 : 55);
+    setError("");
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: reportText,
+          latitude,
+          longitude,
+          time: new Date(time).toISOString(),
+          language,
+          imageDataUrl: photo,
+        }),
+      });
+      setProgress(88);
+      const data = await response.json() as {
+        status?: string;
+        case?: CaseRecord;
+        questions?: string[];
+        error?: string;
+      };
+      if (!response.ok) throw new Error(data.error ?? "Could not submit report. Please try again.");
+      if (data.status === "follow_up") {
+        setQuestions(data.questions ?? ["Please add more detail about your observation."]);
+        setProgress(100);
+      } else if (data.case) {
+        router.push(`/cases/${data.case.id}`);
+      } else {
+        throw new Error("The server returned an unexpected response. Please retry.");
+      }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "A network error occurred. Your report was not submitted.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
-    setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const candidate = {
-      title: String(form.get("title") ?? ""),
-      category: String(form.get("category")) as "air" | "water" | "noise" | "waste" | "other",
-      description: String(form.get("description") ?? ""),
-      latitude: Number(form.get("latitude")),
-      longitude: Number(form.get("longitude")),
-      observedAt: String(form.get("observedAt") ?? ""),
-      locationText: String(form.get("locationText") ?? ""),
-      language: String(form.get("language")) as "English" | "Nepali" | "Both",
-      contact: String(form.get("contact") ?? "") || undefined,
-    };
-    const parsed = reportSchema.safeParse(candidate);
-    if (!parsed.success) {
-      setError(parsed.error.issues.map((issue) => issue.message).join(" "));
-      setLoading(false);
-      return;
-    }
-    const report: CommunityReport = {
-      ...parsed.data,
-      id: `KT-${Date.now().toString().slice(-8)}`,
-      status: "Submitted",
-      createdAt: new Date().toISOString(),
-      isDemo: false,
-      notes: [],
-    };
-    setReports(saveReport(report));
-    setSubmitted(true);
-    event.currentTarget.reset();
-    setLoading(false);
+    setQuestions([]);
+    void sendReport(text);
   }
 
+  const visibleCases = cases.filter((item) => filter === "all" || item.status === filter);
+
   return (
-    <PageShell title="Community reports" subtitle="Submit observations and review the evidence record">
-      <div className="grid gap-6 xl:grid-cols-[1.25fr_0.75fr]">
+    <PageShell title="Report an observation" subtitle="Share what you noticed; the system will not identify a guilty source">
+      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <section className="panel">
-          <div className="mb-6">
-            <h2 className="font-semibold text-slate-900">New environmental report</h2>
-            <p className="mt-1 text-sm text-slate-500">Report observations only. Do not include accusations or invented measurements.</p>
+          <div className="mb-5">
+            <h2 className="font-semibold text-slate-900">Community report</h2>
+            <p className="mt-1 text-sm leading-5 text-slate-500">Share what you observed, when, and where. Only send a photo if it is safe.</p>
           </div>
-          {submitted && (
-            <div className="mb-5 flex gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-              <CheckCircle2 size={18} /><span>Report submitted locally for demonstration. Human review is required before further action.</span>
-            </div>
-          )}
-          {error && <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
+          {error && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
           <form onSubmit={handleSubmit} className="form-grid">
-            <label className="field xl:col-span-2"><span>Report title</span><input name="title" required placeholder="Describe what was observed" /></label>
-            <label className="field"><span>Pollution category</span><select name="category" required><option value="air">Air</option><option value="water">Water</option><option value="noise">Noise</option><option value="waste">Waste</option><option value="other">Other</option></select></label>
-            <label className="field"><span>Language</span><select name="language"><option>English</option><option>Nepali</option><option>Both</option></select></label>
-            <label className="field xl:col-span-2"><span>Description</span><textarea name="description" rows={5} required placeholder="Describe the observation, timing, and visible evidence." /></label>
-            <label className="field"><span>Location name</span><input name="locationText" required defaultValue="Biratnagar, Morang" /></label>
-            <label className="field"><span>Approximate observation time</span><input name="observedAt" type="datetime-local" required /></label>
-            <label className="field"><span>Latitude</span><input name="latitude" type="number" min="26" max="27" step="0.000001" required defaultValue="26.4525" /></label>
-            <label className="field"><span>Longitude</span><input name="longitude" type="number" min="86" max="88" step="0.000001" required defaultValue="87.2718" /></label>
-            <label className="field xl:col-span-2"><span>Reporter contact (optional, kept private)</span><input name="contact" type="text" placeholder="Email or phone; not shown publicly" /></label>
-            <div className="xl:col-span-2"><button className="primary-button" disabled={loading}><Send size={17} />{loading ? "Submitting..." : "Submit report"}</button></div>
+            <label className="field xl:col-span-2">
+              <span>Observation (English or Nepali)</span>
+              <textarea value={text} onChange={(event) => setText(event.target.value)} minLength={4} maxLength={4000} required rows={5} placeholder="Example: I noticed dark smoke near my neighborhood around 8 am. / बिहान करिब ८ बजे कालो धुवाँ देखेँ।" />
+            </label>
+            <div className="xl:col-span-2 flex flex-wrap items-center gap-2">
+              <label className="field min-w-36 flex-1"><span>Report language</span><select value={language} onChange={(event) => setLanguage(event.target.value as typeof language)}><option>Both</option><option>English</option><option>Nepali</option></select></label>
+              <button type="button" onClick={dictate} className="secondary-button min-h-11 self-end"><Mic size={17} />Dictate</button>
+            </div>
+            <div className="xl:col-span-2 rounded-lg border border-slate-200 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div><h3 className="text-sm font-semibold text-slate-800">Photo evidence</h3><p className="mt-1 text-xs text-slate-500">Optional. Resized to JPEG, max 1280 px before upload.</p></div>
+                <button type="button" onClick={() => fileInput.current?.click()} className="secondary-button min-h-11"><Camera size={17} />{photo ? "Change photo" : "Camera / photos"}</button>
+              </div>
+              <input ref={fileInput} className="sr-only" type="file" accept="image/*" capture="environment" onChange={(event) => void pickPhoto(event.target.files?.[0])} />
+              {photo && <div className="mt-3 flex items-center gap-3"><img src={photo} alt="Compressed report preview" className="h-20 w-20 rounded-lg border border-slate-200 object-cover" /><div className="min-w-0"><p className="truncate text-sm font-medium text-slate-700">{photoLabel}</p><p className="text-xs text-emerald-700">Compressed and ready to submit</p><button type="button" onClick={() => { setPhoto(undefined); setPhotoLabel(""); }} className="mt-1 min-h-11 text-xs text-red-700">Remove photo</button></div></div>}
+            </div>
+            <label className="field xl:col-span-2"><span>Observation time</span><input type="datetime-local" value={time} onChange={(event) => setTime(event.target.value)} required /></label>
+            <div className="xl:col-span-2 rounded-lg border border-slate-200 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0"><h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800"><MapPin size={16} className="text-emerald-700" />Location</h3><p className="mt-1 text-xs leading-5 text-slate-500">{locationMessage}</p></div>
+                <div className="flex flex-wrap gap-2"><button type="button" onClick={locateMe} className="secondary-button min-h-11">Use my location</button><button type="button" onClick={() => setShowPicker((current) => !current)} className="secondary-button min-h-11">{showPicker ? "Hide map" : "Pick on map"}</button></div>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <label className="field"><span>Latitude</span><input type="number" step="0.000001" min="26" max="27" value={latitude} onChange={(event) => setLatitude(Number(event.target.value))} required /></label>
+                <label className="field"><span>Longitude</span><input type="number" step="0.000001" min="86" max="88" value={longitude} onChange={(event) => setLongitude(Number(event.target.value))} required /></label>
+              </div>
+              {showPicker && <div className="mt-3"><LocationPicker latitude={latitude} longitude={longitude} onPick={(lat, lon) => { setLatitude(Number(lat.toFixed(6))); setLongitude(Number(lon.toFixed(6))); setLocationMessage("Map point selected. Coordinates are approximate; please confirm."); }} /><p className="mt-2 text-xs text-slate-500">Tap the map to set the report location. Map tiles © OpenStreetMap.</p></div>}
+            </div>
+            <div className="xl:col-span-2">
+              <button disabled={busy} className="primary-button min-h-11 w-full justify-center sm:w-auto"><Send size={17} />{busy ? "Preparing your report…" : "Analyze and submit"}</button>
+              {busy && <div className="mt-3" aria-live="polite"><div className="flex items-center gap-2 text-xs text-slate-500"><LoaderCircle size={14} className="animate-spin" />{photo ? "Compressing and securely sending photo + report" : "Sending report for analysis"}</div><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${progress}%` }} /></div></div>}
+            </div>
           </form>
+
+          {questions.length > 0 && <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <h3 className="font-semibold text-amber-900">A little more information would help</h3>
+            <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-amber-900">{questions.map((question) => <li key={question}>{question}</li>)}</ul>
+            <label className="field mt-4"><span>Your clarification</span><textarea rows={3} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Add details, then continue." /></label>
+            <button type="button" disabled={busy || answer.trim().length < 3} onClick={() => { setText((current) => `${current}\nAdditional details: ${answer.trim()}`); setQuestions([]); setAnswer(""); void sendReport(`${text}\nAdditional details: ${answer.trim()}`); }} className="primary-button mt-3 min-h-11"><CheckCircle2 size={17} />Continue analysis</button>
+          </div>}
         </section>
+
         <section className="panel">
-          <div className="mb-5 flex items-center justify-between"><div><h2 className="font-semibold text-slate-900">Submitted reports</h2><p className="mt-1 text-xs text-slate-500">{reports.length} records in this workspace</p></div><span className="demo-badge">DEMO + LOCAL</span></div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div><h2 className="font-semibold text-slate-900">Past reports</h2><p className="mt-1 text-xs text-slate-500">Demo entries are clearly identified.</p></div>
+            <select aria-label="Filter reports" className="min-h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm" value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All statuses</option><option value="new">New</option><option value="verified">Verified</option><option value="notice drafted">Notice drafted</option><option value="approved">Approved</option></select>
+          </div>
           <div className="divide-y divide-slate-100">
-            {reports.map((report) => (
-              <article key={report.id} className="py-4">
-                <div className="flex items-center gap-2 text-xs"><span className="font-semibold text-emerald-700">{report.id}</span><span className="category-pill">{report.category}</span>{report.isDemo && <span className="text-amber-700">DEMO</span>}</div>
-                <h3 className="mt-2 text-sm font-medium text-slate-900">{report.title}</h3>
-                <p className="mt-1 flex items-center gap-1 text-xs text-slate-500"><MapPin size={12} />{report.locationText}</p>
-                <p className="mt-2 text-xs font-medium text-slate-600">{report.status}</p>
-              </article>
-            ))}
+            {visibleCases.map((item) => <a href={`/cases/${item.id}`} key={item.id} className="block rounded-lg py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">
+              <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-semibold text-emerald-700">{item.id}</span>{item.isDemo && <span className="demo-badge">DEMO DATA</span>}<span className="category-pill">{item.extraction.source_category.replaceAll("_", " ")}</span></div>
+              <h3 className="mt-2 text-sm font-medium text-slate-900">{item.title}</h3>
+              <p className="mt-1 text-xs text-slate-500">{item.place} · {item.status}</p>
+            </a>)}
+            {visibleCases.length === 0 && <p className="py-6 text-sm text-slate-500">No reports match this filter.</p>}
           </div>
         </section>
       </div>

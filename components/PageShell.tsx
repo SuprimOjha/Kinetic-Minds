@@ -14,7 +14,7 @@ export default function PageShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#f7f9f8]">
+    <div className="min-h-dvh bg-[#f7f9f8]">
       <Sidebar />
       <main className="dashboard-main">
         <header className="page-header">

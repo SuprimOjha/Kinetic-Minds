@@ -1,119 +1,54 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bot, FileDown, Wind } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Search } from "lucide-react";
 import PageShell from "@/components/PageShell";
-import { demoReports } from "@/lib/demo-data";
-import type { AiAnalysis, CommunityReport } from "@/lib/models";
-import { investigationStatuses } from "@/lib/models";
-import { loadReports } from "@/lib/storage";
-import { rankCandidateZones } from "@/lib/geospatial";
+import type { CaseRecord } from "@/lib/models";
+
+const filters = ["all", "new", "verified", "notice drafted", "approved"];
 
 export default function CasesPage() {
-  const [reports, setReports] = useState<CommunityReport[]>(demoReports);
-  const [selectedId, setSelectedId] = useState(demoReports[0].id);
-  const [analysis, setAnalysis] = useState<AiAnalysis | null>(null);
-  const [analysisError, setAnalysisError] = useState("");
-  const [analysing, setAnalysing] = useState(false);
-  const [note, setNote] = useState("");
+  const [cases, setCases] = useState<CaseRecord[]>([]);
+  const [filter, setFilter] = useState("all");
+  const [query, setQuery] = useState("");
+  const [error, setError] = useState("");
 
-  useEffect(() => setReports(loadReports()), []);
-  const selected = reports.find((report) => report.id === selectedId) ?? reports[0];
-  const candidates = rankCandidateZones(
-    { latitude: selected.latitude, longitude: selected.longitude },
-    [
-      { latitude: 26.462, longitude: 87.267 },
-      { latitude: 26.448, longitude: 87.294 },
-      { latitude: 26.438, longitude: 87.275 },
-    ],
+  useEffect(() => {
+    fetch("/api/cases").then(async (response) => {
+      if (!response.ok) throw new Error("Could not load cases.");
+      const data = await response.json() as { cases: CaseRecord[] };
+      setCases(data.cases);
+    }).catch(() => setError("Cases could not load. Refresh to try again."));
+  }, []);
+
+  const visible = cases.filter((item) =>
+    (filter === "all" || item.status === filter) &&
+    `${item.id} ${item.title} ${item.place}`.toLowerCase().includes(query.toLowerCase()),
   );
 
-  async function runAnalysis() {
-    setAnalysing(true);
-    setAnalysisError("");
-    try {
-      const response = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(selected),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error ?? "Analysis failed.");
-      setAnalysis(data.analysis as AiAnalysis);
-    } catch (error) {
-      setAnalysisError(error instanceof Error ? error.message : "Analysis failed.");
-    } finally {
-      setAnalysing(false);
-    }
-  }
-
-  function updateStatus(status: (typeof investigationStatuses)[number]) {
-    setReports((current) => current.map((report) => report.id === selected.id ? { ...report, status } : report));
-  }
-
-  function addNote() {
-    if (!note.trim()) return;
-    setReports((current) => current.map((report) => report.id === selected.id ? { ...report, notes: [...report.notes, note.trim()] } : report));
-    setNote("");
-  }
-
-  function printPacket() {
-    window.print();
-  }
-
   return (
-    <PageShell title="Case investigations" subtitle="Human review, AI assistance, and transparent geographic analysis">
-      <div className="grid gap-6 lg:grid-cols-[250px_1fr]">
-        <aside className="panel h-fit">
-          <h2 className="font-semibold text-slate-900">Reports</h2>
-          <div className="mt-4 space-y-2">
-            {reports.map((report) => (
-              <button key={report.id} onClick={() => { setSelectedId(report.id); setAnalysis(null); }} className={`w-full rounded-lg border p-3 text-left ${selected.id === report.id ? "border-emerald-300 bg-emerald-50" : "border-slate-200"}`}>
-                <span className="block text-xs font-semibold text-emerald-700">{report.id}{report.isDemo ? " · DEMO" : ""}</span>
-                <span className="mt-1 block text-sm font-medium text-slate-800">{report.title}</span>
-              </button>
-            ))}
-          </div>
-        </aside>
-        <div className="space-y-6">
-          <section className="panel">
-            <div className="flex flex-wrap justify-between gap-4"><div><span className="demo-badge">{selected.isDemo ? "DEMO DATA" : "COMMUNITY REPORT"}</span><h2 className="mt-3 font-semibold text-slate-900">{selected.title}</h2></div><button onClick={printPacket} className="secondary-button"><FileDown size={16} />Print case packet</button></div>
-            <p className="mt-4 text-sm leading-6 text-slate-600">{selected.description}</p>
-            <div className="mt-5 grid gap-3 text-sm sm:grid-cols-3"><div><span className="detail-label">Location</span><p>{selected.locationText}</p></div><div><span className="detail-label">Observed</span><p>{selected.observedAt}</p></div><div><span className="detail-label">Coordinates</span><p>{selected.latitude}, {selected.longitude}</p></div></div>
-          </section>
-          <section className="grid gap-6 xl:grid-cols-2">
-            <div className="panel">
-              <div className="flex items-center justify-between"><h2 className="font-semibold text-slate-900">AI-assisted analysis</h2><Bot size={18} className="text-emerald-700" /></div>
-              <p className="mt-1 text-xs text-slate-500">Suggestions only. AI output is not verified human finding.</p>
-              <button onClick={runAnalysis} disabled={analysing} className="primary-button mt-4">{analysing ? "Analyzing..." : "Analyze report"}</button>
-              {analysisError && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{analysisError}</p>}
-              {analysis ? (
-                <div className="mt-5 space-y-4 text-sm">
-                  <div><span className="detail-label">Reported observations</span>{analysis.reportedObservations.map((item) => <p key={item} className="mt-1">• {item}</p>)}</div>
-                  <div><span className="detail-label">Missing information</span>{analysis.missingInformation.map((item) => <p key={item} className="mt-1">• {item}</p>)}</div>
-                  <div><span className="detail-label">Confidence and uncertainty</span><p className="mt-1">{analysis.confidence} — {analysis.uncertainty}</p></div>
-                </div>
-              ) : <p className="mt-5 text-sm text-slate-500">No analysis generated.</p>}
-            </div>
-            <div className="panel">
-              <div className="flex items-center justify-between"><h2 className="font-semibold text-slate-900">Geographic assessment</h2><Wind size={18} className="text-emerald-700" /></div>
-              <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Weather data unavailable: no supported weather source is configured. No wind reading is simulated.</div>
-              <div className="mt-5 space-y-3">
-                {candidates.map((candidate) => (
-                  <div key={candidate.id} className="rounded-lg border border-slate-200 p-3"><div className="flex justify-between"><span className="text-sm font-medium">{candidate.name}</span><span className="text-xs text-slate-500">{candidate.score}/100</span></div><p className="mt-1 text-xs text-slate-500">{candidate.distanceKm} km from report · DEMO candidate, not a confirmed source</p></div>
-                ))}
-              </div>
-              <p className="mt-4 text-xs leading-5 text-slate-500">Ranking uses deterministic proximity only. A geographic match does not prove responsibility.</p>
-            </div>
-          </section>
-          <section className="panel">
-            <h2 className="font-semibold text-slate-900">Human verification</h2>
-            <div className="mt-4 grid gap-4 md:grid-cols-2"><label className="field"><span>Investigation status</span><select value={selected.status} onChange={(event) => updateStatus(event.target.value as (typeof investigationStatuses)[number])}>{investigationStatuses.map((status) => <option key={status}>{status}</option>)}</select></label><label className="field"><span>Investigator note</span><input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Add a verified human finding" /></label></div>
-            <button onClick={addNote} className="secondary-button mt-4">Add note</button>
-            <div className="mt-4 space-y-2">{selected.notes.map((item, index) => <p key={`${item}-${index}`} className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{item}</p>)}</div>
-          </section>
+    <PageShell title="Case investigations" subtitle="Review submitted observations, evidence, and human-approved actions">
+      <section className="panel">
+        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div><h2 className="font-semibold text-slate-900">Case register</h2><p className="mt-1 text-xs text-slate-500">{cases.length} reports including explicitly labelled demonstration records</p></div>
+          <label className="relative"><Search size={16} className="absolute left-3 top-3 text-slate-400" /><input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search cases" placeholder="Search reports" className="min-h-11 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-sm sm:w-64" /></label>
         </div>
-      </div>
+        <div className="mb-5 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Filter by case status">
+          {filters.map((status) => <button key={status} role="tab" aria-selected={filter === status} onClick={() => setFilter(status)} className={`min-h-11 shrink-0 rounded-full border px-4 text-xs font-medium capitalize ${filter === status ? "border-emerald-700 bg-emerald-700 text-white" : "border-slate-200 text-slate-600"}`}>{status}</button>)}
+        </div>
+        {error && <p role="alert" className="mb-4 text-sm text-red-700">{error}</p>}
+        <div className="grid gap-3 md:grid-cols-2">
+          {visible.map((item) => <Link href={`/cases/${item.id}`} key={item.id} className="rounded-lg border border-slate-200 p-4 transition-colors hover:border-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">
+            <div className="flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-emerald-700">{item.id}</span>{item.isDemo && <span className="demo-badge">DEMO DATA</span>}{(item.weather.simulated || item.extractionSimulated) && <span className="simulated-badge">SIMULATED</span>}</div>
+            <h3 className="mt-3 font-medium text-slate-900">{item.title}</h3>
+            <p className="mt-1 line-clamp-2 text-sm text-slate-500">{item.evidenceSummary}</p>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs"><span className="text-slate-500">{item.place} · {item.extraction.source_category.replaceAll("_", " ")}</span><span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium capitalize text-slate-700">{item.status}</span></div>
+            <span className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-emerald-700">Open case <ArrowUpRight size={15} /></span>
+          </Link>)}
+        </div>
+        {visible.length === 0 && <p className="py-8 text-center text-sm text-slate-500">No cases match these filters.</p>}
+      </section>
     </PageShell>
   );
 }
