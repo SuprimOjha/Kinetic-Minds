@@ -34,7 +34,7 @@ export function rankCandidateZones(origin: Coordinates, zones: Coordinates[]): C
         score: Math.round(proximityScore),
         latitude: zone.latitude,
         longitude: zone.longitude,
-        isDemo: true,
+        isDemo: true as const,
       };
     })
     .sort((a, b) => b.score - a.score);
