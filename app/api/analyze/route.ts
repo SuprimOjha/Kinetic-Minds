@@ -161,9 +161,10 @@ export async function POST(request: NextRequest) {
     authority,
     cluster,
     verification: [
-      { item: "Observation details reviewed", checked: false },
-      { item: "Location and time independently checked", checked: false },
-      { item: "Supporting evidence reviewed", checked: false },
+      { item: "Report and photo (if provided) are consistent", checked: false },
+      { item: "Location is plausible and time is coherent", checked: false },
+      { item: "Weather context and any source disagreement reviewed", checked: false },
+      { item: "Duplicate and nearby repeat reports checked", checked: false },
     ],
     timeline: [{ status: "new", at: now, note: "Report received; human verification required." }],
   } satisfies CaseRecord;
