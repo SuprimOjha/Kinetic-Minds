@@ -15,10 +15,8 @@
   ![Privacy](https://img.shields.io/badge/Reporting-Anonymous-2E8B57?style=for-the-badge)
   ![Data](https://img.shields.io/badge/Data-Synthetic-lightgrey?style=for-the-badge)
 </div>
-<div align="center">
-
-      A community-driven environmental monitoring and anonymous pollution reporting platform.
-
+      **A community-driven environmental monitoring and anonymous pollution reporting platform.**
+      
 ---
 
 
