@@ -26,6 +26,12 @@ Developed by **Kinetic Minds**
 
 Kinetic Trace is a community-driven environmental monitoring platform designed to bridge the gap between citizens and environmental authorities across the Sunsari–Morang Industrial Corridor, Nepal.
 
+The platform enables individuals to anonymously capture and report suspected industrial pollution without requiring account registration or authentication.
+
+By combining geotagged photographic observations, AI-assisted image analysis, weather information, and geographic data, Kinetic Trace aims to transform citizen observations into structured, actionable environmental reports.
+
+The platform follows a human-in-the-loop approach, ensuring that environmental observations are reviewed and verified before any formal notice is issued to the relevant authorities.
+
 **Workflow**
 
 ```
