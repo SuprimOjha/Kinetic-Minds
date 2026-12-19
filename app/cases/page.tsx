@@ -6,7 +6,7 @@ import { ArrowUpRight, Search } from "lucide-react";
 import PageShell from "@/components/PageShell";
 import type { CaseRecord } from "@/lib/models";
 
-const filters = ["all", "new", "verified", "notice drafted", "approved"];
+const filters = ["all", "new", "verified", "notice drafted", "approved", "rejected"];
 
 export default function CasesPage() {
   const [cases, setCases] = useState<CaseRecord[]>([]);
