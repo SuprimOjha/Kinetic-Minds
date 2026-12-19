@@ -40,7 +40,6 @@
   body {
     margin: 0;
     min-width: 0;
-    overflow-x: hidden;
     background: var(--background);
     color: var(--body);
     font-family: var(--font-text);
@@ -59,6 +58,22 @@
   h4 {
     font-family: var(--font-display);
     font-weight: 600;
+  }
+
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  a {
+    overflow-wrap: anywhere;
+  }
+
+  img,
+  video,
+  canvas,
+  iframe {
+    max-width: 100%;
   }
 
   a:focus-visible,
@@ -261,6 +276,9 @@
 }
 
 .global-nav-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   color: var(--body-muted);
   font-family: var(--font-text);
   font-size: 12px;
@@ -333,6 +351,7 @@
 
 /* Containers & Utility Cards (18px radius, 1px hairline, no shadow) */
 .content-narrow {
+  min-width: 0;
   margin: 0 auto;
   max-width: 980px;
 }
@@ -345,6 +364,7 @@
 .stat-card,
 .panel,
 .utility-card {
+  min-width: 0;
   border: 1px solid var(--hairline);
   border-radius: 18px;
   background: var(--background);
@@ -686,6 +706,12 @@
   background: var(--canvas-parchment);
   color: var(--ink-muted-80);
   padding: 64px 24px;
+}
+
+.site-footer a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
 }
 
 /* Responsive Breakpoints */
