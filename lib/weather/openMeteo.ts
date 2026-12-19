@@ -29,13 +29,13 @@ export async function getOpenMeteo(lat: number, lon: number, time: string): Prom
   let nearest = 0;
   let delta = Number.POSITIVE_INFINITY;
   for (let index = 0; index < data.hourly.time.length; index += 1) {
-    const currentDelta = Math.abs(Date.parse(data.hourly.time[index]) - wanted);
+    const currentDelta = Math.abs(Date.parse(`${data.hourly.time[index]}Z`) - wanted);
     if (currentDelta < delta) {
       nearest = index;
       delta = currentDelta;
     }
-    if (delta > 90 * 60 * 1000) throw new Error("Open-Meteo has no observation near the report time.");
   }
+  if (delta > 90 * 60 * 1000) throw new Error("Open-Meteo has no observation near the report time.");
   const reading = {
     windSpeedKmh: data.hourly.wind_speed_10m[nearest],
     windDirectionDeg: data.hourly.wind_direction_10m[nearest],

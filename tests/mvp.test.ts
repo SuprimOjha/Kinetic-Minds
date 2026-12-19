@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { extractionSchema, reportInputSchema } from "../lib/models";
 import { findNearbyCluster } from "../lib/cluster";
 import { angularDifference, bearingDegrees, rankUpwindCandidates } from "../lib/upwind";
+import { getOpenMeteo } from "../lib/weather/openMeteo";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const origin = { latitude: 26.4525, longitude: 87.2718 };
 
@@ -39,6 +42,28 @@ describe("AI extraction schema", () => {
       confidence: 1.5,
       language: "English",
     }).success).toBe(false);
+  });
+});
+
+describe("Open-Meteo forecast lookup", () => {
+  it("searches past the first hourly row before rejecting a time", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        hourly: {
+          time: ["2026-12-12T00:00", "2026-12-19T11:00"],
+          wind_speed_10m: [6, 8],
+          wind_direction_10m: [300, 315],
+          temperature_2m: [24, 17.9],
+          relative_humidity_2m: [62, 70],
+        },
+      }),
+    }));
+
+    const reading = await getOpenMeteo(26.4525, 87.2718, "2026-12-19T11:30:00.000Z");
+    expect(reading.observedAt).toBe("2026-12-19T11:00");
+    expect(reading.temperatureC).toBe(17.9);
+    expect(reading.simulated).toBe(false);
   });
 });
 
