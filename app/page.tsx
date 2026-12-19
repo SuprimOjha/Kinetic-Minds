@@ -108,11 +108,13 @@ function WeatherCard() {
         </div>
         {data?.simulated && (
           <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">
-            {data.forecast.simulated && data.nasaPower.simulated
+            {data.forecast?.simulated && data.nasaPower?.simulated
               ? "WEATHER SIMULATED"
-              : data.forecast.simulated
+              : data.forecast?.simulated
                 ? "FORECAST SIMULATED"
-                : "NASA CONTEXT SIMULATED"}
+                : data.nasaPower?.simulated
+                  ? "NASA CONTEXT SIMULATED"
+                  : "WEATHER DATA SIMULATED"}
           </span>
         )}
       </div>
