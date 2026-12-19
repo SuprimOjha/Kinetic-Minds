@@ -212,7 +212,7 @@ export default function Dashboard() {
             <div className="mt-4">
               <Link
                 href="/map"
-                className="inline-flex items-center gap-1 type-body text-[#2997ff]"
+                className="inline-flex min-h-[44px] items-center gap-1 type-body text-[#2997ff]"
               >
                 Explore map <ChevronRight size={16} />
               </Link>
@@ -299,7 +299,7 @@ export default function Dashboard() {
               <h2 className="type-display-md text-[#1d1d1f]">Recent reports</h2>
               <Link
                 href="/cases"
-                className="inline-flex items-center gap-1 type-body text-[#0066cc]"
+                className="inline-flex min-h-[44px] items-center gap-1 type-body text-[#0066cc]"
               >
                 View all <ChevronRight size={16} />
               </Link>
