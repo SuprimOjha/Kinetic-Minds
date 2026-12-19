@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import type { CaseRecord } from "@/lib/models";
 
-const DashboardMap = dynamic(
+const DashboardMap = dynamic<{ reports: CaseRecord[] }>(
   () => import("@/components/DashboardMap"),
   {
     ssr: false,
