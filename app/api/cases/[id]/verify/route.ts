@@ -4,7 +4,7 @@ import { canAccessCase, getStaffSession } from "@/lib/staff-auth";
 
 const verifySchema = z.object({
   note: z.string().trim().min(3).max(1200),
-  checklist: z.array(z.object({ item: z.string().trim().min(1).max(160), checked: z.boolean() })).length(3),
+  checklist: z.array(z.object({ item: z.string().trim().min(1).max(160), checked: z.boolean() })).length(4),
 });
 
 export async function POST(request: Request, context: RouteContext<"/api/cases/[id]/verify">) {
