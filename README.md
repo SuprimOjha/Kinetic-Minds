@@ -30,7 +30,7 @@ By combining geotagged photographic observations, AI-assisted image analysis, we
 
 The platform follows a human-in-the-loop approach, ensuring that environmental observations are reviewed and verified before any formal notice is issued to the relevant authorities.
 
-Core Objectives
+<b> Core Objectives <b>
 
 Empower citizens to participate in environmental monitoring.
 
