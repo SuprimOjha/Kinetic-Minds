@@ -77,6 +77,22 @@ export default function AdminPage() {
       setBusy(false);
     }
   }
+  async function resetDemo() {
+    if (!window.confirm("Reset only demo cases? Non-demo reports will not be changed.")) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/reset-demo", { method: "POST" });
+      const data = await response.json() as { error?: string; deleted?: number };
+      if (!response.ok) throw new Error(data.error ?? "Demo reset failed.");
+      await loadWorkspace();
+      setError(`Demo reset complete. ${data.deleted ?? 0} demo records were removed before the seed view was reloaded.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Demo reset failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const authorities = useMemo(() => [...new Set(cases.map((item) => item.authority?.name).filter((name): name is string => Boolean(name)))].sort(), [cases]);
   const filtered = useMemo(() => cases
@@ -126,7 +142,7 @@ export default function AdminPage() {
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div><Link href="/" className="type-caption text-emerald-800 underline">Kinetic Trace</Link><h1 className="type-tagline text-slate-900">Officer workspace</h1><p className="type-caption text-slate-500">{officer.displayName || officer.email} · {officer.role} {officer.isDemo && "· DEMO DATA ONLY"}</p></div>
-          <div className="flex gap-2"><button type="button" onClick={() => { setGuided((value) => !value); setStep(0); }} className="secondary-button">{guided ? "Close guided demo" : "Guided demo mode"}</button><button type="button" disabled={busy} onClick={() => void signOut()} className="secondary-button">Sign out</button></div>
+          <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setGuided((value) => !value); setStep(0); }} className="secondary-button">{guided ? "Close guided demo" : "Guided demo mode"}</button>{officer.role === "admin" && !officer.isDemo && <button type="button" disabled={busy} onClick={() => void resetDemo()} className="secondary-button">Reset demo data</button>}<button type="button" disabled={busy} onClick={() => void signOut()} className="secondary-button">Sign out</button></div>
         </div>
       </header>
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
@@ -155,6 +171,13 @@ export default function AdminPage() {
             <section className="panel"><h2 className="type-tagline text-slate-900">Status funnel</h2><div className="mt-4 space-y-3">{funnel.map((item) => <div key={item.key}><div className="flex justify-between gap-3 type-caption"><span className="capitalize text-slate-700">{item.key}</span><strong className="tabular-nums text-slate-900">{item.count}</strong></div><div className="mt-1 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-emerald-600" style={{ width: `${cases.length ? item.count / cases.length * 100 : 0}%` }} /></div></div>)}</div></section>
             <section className="panel"><h2 className="type-tagline text-slate-900">Cases by authority</h2><div className="mt-3 space-y-2">{authorityCounts.map((item) => <div key={item.name} className="flex justify-between gap-3 type-caption"><span className="text-slate-600">{item.name}</span><strong className="tabular-nums text-slate-900">{item.count}</strong></div>)}{authorityCounts.length === 0 && <p className="type-caption text-slate-500">No authority data available.</p>}</div></section>
             <section className="panel"><h2 className="type-tagline text-slate-900">Repeat-report hotspots</h2><div className="mt-3 space-y-3">{hotspots.map((item) => <Link key={item.id} href={`/cases/${encodeURIComponent(item.id)}`} className="block rounded-lg border border-slate-200 p-3"><p className="type-caption-strong text-slate-900">{item.place}</p><p className="mt-1 type-caption text-slate-500">{item.cluster.count} reports · 500 m / 6 h window</p></Link>)}{hotspots.length === 0 && <p className="type-caption text-slate-500">No repeat-report hotspots in the visible dataset.</p>}</div></section>
+          </div>
+        </section>
+        <section className="panel">
+          <h2 className="type-tagline text-slate-900">Before vs after</h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="rounded-lg border border-slate-200 p-4"><p className="type-caption font-semibold uppercase text-slate-500">Ordinary complaint</p><ul className="mt-3 list-inside list-disc space-y-2 type-body text-slate-600"><li>Free-text report with details spread across channels.</li><li>Location, time and supporting material may be incomplete.</li><li>No consistent weather context or repeat-report grouping.</li><li>Follow-up and decision history can be difficult to track.</li></ul></div>
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-4"><p className="type-caption font-semibold uppercase text-emerald-800">Kinetic Trace case file</p><ul className="mt-3 list-inside list-disc space-y-2 type-body text-slate-700"><li>Structured report with optional photo, time and location.</li><li>AI-assisted extraction with explicit simulation labels.</li><li>Model weather context and deterministic candidate-zone ranking.</li><li>Officer verification, recorded approval and public-safe tracking.</li></ul></div>
           </div>
         </section>
         <p className="type-fine-print leading-5 text-slate-500">Analytics are calculated from the cases visible to this signed-in officer. Demo officers are restricted to demo records. This dashboard does not represent verified pollution measurements or legal findings.</p>
