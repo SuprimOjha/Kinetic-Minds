@@ -10,6 +10,7 @@ export const reportInputSchema = z.object({
   time: z.string().min(1).max(80),
   language: z.enum(["English", "Nepali", "Both"]).default("Both"),
   imageDataUrl: z.string().max(7_500_000).optional(),
+  website: z.string().max(200).optional(),
 });
 
 export const extractionSchema = z.object({
