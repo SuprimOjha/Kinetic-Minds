@@ -12,7 +12,9 @@ const hits = new Map<string, { count: number; resetAt: number }>();
 const maxRequestChars = 8_000_000;
 
 function rateLimit(request: Request): boolean {
-  const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const address = request.headers.get("x-nf-client-connection-ip")?.trim()
+    ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+    ?? "unknown";
   const now = Date.now();
   const current = hits.get(address);
   if (!current || current.resetAt < now) {
@@ -46,7 +48,8 @@ export async function POST(request: NextRequest) {
   }
   const parsed = reportInputSchema.safeParse(json);
   if (!parsed.success) return Response.json({ error: "Please check the report details.", details: parsed.error.flatten() }, { status: 400 });
-  const input: ReportInput = parsed.data;
+  if (parsed.data.website?.trim()) return Response.json({ error: "The report could not be accepted." }, { status: 400 });
+  const { website: _website, ...input } = parsed.data as ReportInput & { website?: string };
   if (input.imageDataUrl && !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(input.imageDataUrl)) {
     return Response.json({ error: "Upload a JPEG, PNG, or WebP photo." }, { status: 400 });
   }
