@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 
 function storageConfig() {
-  const url = process.env.SUPABASE_URL?.trim();
+  const url = process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SECRET_KEY?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) throw new Error("Server-side Supabase storage is not configured.");
+  if (!url || !key) {
+    throw new Error("Server-side Supabase storage is not configured. Set the project URL and server secret key.");
+  }
   return { url: url.replace(/\/+$/, ""), key, isLegacyJwt: key.startsWith("eyJ") };
 }
 
@@ -21,6 +23,7 @@ export async function uploadReportPhoto(dataUrl: string, caseId: string): Promis
   const extension = match[1] === "jpeg" ? "jpg" : match[1];
   const bytes = Buffer.from(match[2], "base64");
   if (bytes.byteLength === 0 || bytes.byteLength > 7_500_000) throw new Error("The compressed photo is too large.");
+
   const config = storageConfig();
   const path = `${caseId}/${randomUUID()}.${extension}`;
   const response = await fetch(`${config.url}/storage/v1/object/report-photos/${path.split("/").map(encodeURIComponent).join("/")}`, {
@@ -28,11 +31,17 @@ export async function uploadReportPhoto(dataUrl: string, caseId: string): Promis
     headers: { ...storageHeaders(config.key, config.isLegacyJwt, `image/${match[1]}`), "x-upsert": "false" },
     body: bytes,
     cache: "no-store",
-    signal: AbortSignal.timeout(12_000),
+    signal: AbortSignal.timeout(30_000),
   });
+
   if (!response.ok) {
     const detail = await response.text();
-    throw new Error(`Private photo upload failed (${response.status}): ${detail.slice(0, 250)}`);
+    console.error("Supabase private photo upload rejected", {
+      status: response.status,
+      detail: detail.slice(0, 500),
+      bucket: "report-photos",
+    });
+    throw new Error(`Private photo upload failed (${response.status}). Check the server storage configuration and report-photos bucket.`);
   }
   return path;
 }
