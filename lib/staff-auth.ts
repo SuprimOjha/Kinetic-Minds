@@ -94,6 +94,7 @@ export function publicCaseRecord(record: CaseRecord): CaseRecord {
   const publicPlace = record.authority?.municipality || "Sunsari–Morang corridor";
   return {
     ...record,
+    title: "Environmental observation report",
     latitude: rounded(record.latitude),
     longitude: rounded(record.longitude),
     place: publicPlace,
@@ -105,9 +106,8 @@ export function publicCaseRecord(record: CaseRecord): CaseRecord {
       symptoms: ["Resident-submitted observation; detailed report content is restricted."],
     },
     evidenceSummary: "Public tracking view. Detailed evidence is available only to an authorized officer.",
-    notice: record.notice?.status === "approved"
-      ? { nepali: record.notice.nepali, english: record.notice.english, status: "approved", approvedAt: record.notice.approvedAt }
-      : undefined,
+    verificationNote: undefined,
+    notice: undefined,
     timeline: record.timeline.map((item) => ({
       ...item,
       note: item.status === "approved" ? "A human officer approved the notice. It has not been sent by this application." : item.status === "new" ? "Report received; review is pending." : `Case status updated: ${item.status}.`,
