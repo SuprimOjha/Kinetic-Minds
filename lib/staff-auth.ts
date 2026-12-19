@@ -100,7 +100,6 @@ export function publicCaseRecord(record: CaseRecord): CaseRecord {
     place: publicPlace,
     text: "A resident submitted an environmental observation. Detailed report text is available only to an authorized officer.",
     imageDataUrl: undefined,
-    imageStoragePath: undefined,
     imageCloudinaryPublicId: undefined,
     imageCloudinaryFormat: undefined,
     extraction: {
