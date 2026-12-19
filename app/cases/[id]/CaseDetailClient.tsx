@@ -33,6 +33,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [canReview, setCanReview] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -152,6 +153,13 @@ export default function CaseDetailClient({ id }: { id: string }) {
             {record.authority && <div className="mt-4 rounded-lg border border-slate-200 p-4"><span className="detail-label">Nearest municipality · approximate</span><p className="type-body-strong text-slate-900">{record.authority.name}</p><p className="mt-1 type-caption text-slate-500">{record.authority.scope}</p><span className="mt-2 inline-flex demo-badge">APPROXIMATE MATCH · DEMO BOUNDARIES</span></div>}
             <div className="mt-4 rounded-lg border border-slate-200 p-4"><span className="detail-label">Nearby report cluster · 500 m / 6 h window</span><p className="type-body text-slate-800">{record.cluster.count} report(s) in this window</p><p className="mt-1 type-caption text-slate-500">{record.cluster.isHotspot ? "Repeat hotspot flagged for review." : "No repeat hotspot threshold met."}{record.cluster.simulated && " Includes simulated demo reports."}</p><p className="mt-1 type-caption text-slate-500">Cluster counts identify repeated reports only, not verified events.</p></div>
           </section>
+
+          {canReview && record.status !== "approved" && record.status !== "rejected" && <section className="panel">
+            <h2 className="type-tagline text-slate-900">Reject case</h2>
+            <p className="mt-1 type-caption text-slate-500">Use only when the report is out of scope, duplicate, or cannot be substantiated. Record a clear reason.</p>
+            <label className="field mt-3"><span>Reason for rejection</span><textarea rows={3} value={rejectReason} onChange={(event) => setRejectReason(event.target.value)} placeholder="Explain the review decision and any follow-up needed." /></label>
+            <button type="button" disabled={busy || rejectReason.trim().length < 5} onClick={() => void action("reject", "POST", { reason: rejectReason })} className="secondary-button mt-3">Reject case</button>
+          </section>}
 
           {canReview && <section className="panel">
             <div className="flex items-center gap-2"><ShieldCheck size={17} className="text-emerald-700" /><h2 className="type-tagline text-slate-900">Human verification</h2></div>
