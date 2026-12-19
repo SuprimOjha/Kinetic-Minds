@@ -8,7 +8,9 @@ const editSchema = z.object({
   english: z.string().trim().min(20).max(5000),
 });
 
-export async function POST(request: Request, context: RouteContext<"/api/cases/[id]/notice">) {
+type CaseRouteContext = { params: Promise<{ id: string }> };
+
+export async function POST(request: Request, context: CaseRouteContext) {
   const staff = await getStaffSession(request);
   if (!staff) return Response.json({ error: "Officer sign-in is required to draft a notice." }, { status: 401 });
 
@@ -59,7 +61,7 @@ export async function POST(request: Request, context: RouteContext<"/api/cases/[
   }
 }
 
-export async function PATCH(request: Request, context: RouteContext<"/api/cases/[id]/notice">) {
+export async function PATCH(request: Request, context: CaseRouteContext) {
   const staff = await getStaffSession(request);
   if (!staff) return Response.json({ error: "Officer sign-in is required to edit a notice." }, { status: 401 });
 

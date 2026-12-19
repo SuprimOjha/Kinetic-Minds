@@ -83,6 +83,8 @@ set role = excluded.role,
 
 A demo officer is restricted by the application to records with `is_demo=true`. A non-demo officer is limited to their assigned authority when the profile has an authority ID. Administrators can access all records. Profile roles must be provisioned by a trusted project administrator; public users cannot grant themselves a role.
 
+To provision a separate administrator, create another Supabase Auth user and insert its profile using the same pattern, but set `role='admin'`, `is_demo=false`, and optionally leave `authority_id` null for cross-authority access. Do not use the demo officer credentials for administrator access.
+
 ## Netlify environment
 
 Configure the server environment variables listed above in Netlify Site configuration. Keep service secrets server-only. Trigger a new deployment after changing environment variables.

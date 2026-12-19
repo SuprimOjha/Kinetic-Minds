@@ -4,7 +4,9 @@ import { canAccessCase, getStaffSession } from "@/lib/staff-auth";
 
 const rejectSchema = z.object({ reason: z.string().trim().min(5).max(1200) });
 
-export async function POST(request: Request, context: RouteContext<"/api/cases/[id]/reject">) {
+type CaseRouteContext = { params: Promise<{ id: string }> };
+
+export async function POST(request: Request, context: CaseRouteContext) {
   const staff = await getStaffSession(request);
   if (!staff) return Response.json({ error: "Officer sign-in is required to reject a case." }, { status: 401 });
 
