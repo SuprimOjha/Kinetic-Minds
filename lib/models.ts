@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const pollutionCategories = ["smoke", "dust", "odour", "water_discolouration", "dumping_burning", "unclear"] as const;
-export const investigationStatuses = ["new", "verified", "notice drafted", "approved"] as const;
+export const investigationStatuses = ["new", "verified", "notice drafted", "approved", "rejected"] as const;
 
 export const reportInputSchema = z.object({
   text: z.string().trim().min(4).max(4000),
@@ -10,6 +10,7 @@ export const reportInputSchema = z.object({
   time: z.string().min(1).max(80),
   language: z.enum(["English", "Nepali", "Both"]).default("Both"),
   imageDataUrl: z.string().max(7_500_000).optional(),
+  website: z.string().max(200).optional(),
 });
 
 export const extractionSchema = z.object({
@@ -22,6 +23,14 @@ export const extractionSchema = z.object({
   missing_fields: z.array(z.string()),
   confidence: z.number().min(0).max(1),
   language: z.enum(["English", "Nepali", "Both"]),
+});
+
+export const verificationInputSchema = z.object({
+  note: z.string().trim().min(3).max(1200),
+  checklist: z.array(z.object({
+    item: z.string().trim().min(1).max(160),
+    checked: z.boolean(),
+  })).length(4),
 });
 
 export type Extraction = z.infer<typeof extractionSchema>;
@@ -85,6 +94,7 @@ export type Notice = {
 
 export type CaseRecord = ReportInput & {
   id: string;
+  imageStoragePath?: string;
   title: string;
   place: string;
   status: (typeof investigationStatuses)[number];

@@ -53,6 +53,7 @@ export default function Sidebar() {
             );
           })}
           <Link href="/about" className={`nav-link ${pathname === "/about" ? "nav-link-active" : ""}`}><ShieldCheck size={18} /><span>About</span></Link>
+          <Link href="/admin" className={`nav-link ${pathname.startsWith("/admin") ? "nav-link-active" : ""}`}><ShieldCheck size={18} /><span>Officer sign-in</span></Link>
         </nav>
         <div className="mt-auto border-t border-slate-800 p-5">
           <div className="flex items-center gap-3">

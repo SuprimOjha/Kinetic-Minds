@@ -29,21 +29,23 @@ export default function CaseDetailClient({ id }: { id: string }) {
   const [noticeEditing, setNoticeEditing] = useState(false);
   const [noticeNepali, setNoticeNepali] = useState("");
   const [noticeEnglish, setNoticeEnglish] = useState("");
-  const [approver, setApprover] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [canReview, setCanReview] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
 
   useEffect(() => {
     let active = true;
     fetch(`/api/cases/${encodeURIComponent(id)}`)
       .then(async (response) => {
-        const data = await response.json() as { case?: CaseRecord; error?: string };
+        const data = await response.json() as { case?: CaseRecord; error?: string; canReview?: boolean };
         if (!response.ok || !data.case) throw new Error(data.error ?? "Could not load this case.");
-        return data.case;
+        return { item: data.case, canReview: Boolean(data.canReview) };
       })
-      .then((item) => {
+      .then(({ item, canReview: mayReview }) => {
         if (!active) return;
         setRecord(item);
+        setCanReview(mayReview);
         setChecklist(item.verification);
         setNoticeNepali(item.notice?.nepali ?? "");
         setNoticeEnglish(item.notice?.english ?? "");
@@ -89,7 +91,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
 
   if (loading) return <PageShell title="Loading case" subtitle="Loading report and evidence"><div className="panel type-body text-slate-500">Please wait…</div></PageShell>;
   if (!record) return <PageShell title="Case unavailable" subtitle="The case could not be opened"><div className="panel"><p role="alert" className="type-body text-red-700">{error || "Case not found."}</p><Link href="/cases" className="mt-4 inline-flex min-h-11 items-center gap-2 type-body text-emerald-700"><ArrowLeft size={16} />Back to cases</Link></div></PageShell>;
-  const verified = checklist.length === 3 && checklist.every((item) => item.checked) && verificationNote.trim().length >= 3;
+  const verified = checklist.length === 4 && checklist.every((item) => item.checked) && verificationNote.trim().length >= 3;
 
   return (
     <PageShell title={record.title} subtitle={`${record.id} · ${record.place}`}>
@@ -151,15 +153,22 @@ export default function CaseDetailClient({ id }: { id: string }) {
             <div className="mt-4 rounded-lg border border-slate-200 p-4"><span className="detail-label">Nearby report cluster · 500 m / 6 h window</span><p className="type-body text-slate-800">{record.cluster.count} report(s) in this window</p><p className="mt-1 type-caption text-slate-500">{record.cluster.isHotspot ? "Repeat hotspot flagged for review." : "No repeat hotspot threshold met."}{record.cluster.simulated && " Includes simulated demo reports."}</p><p className="mt-1 type-caption text-slate-500">Cluster counts identify repeated reports only, not verified events.</p></div>
           </section>
 
-          <section className="panel">
+          {canReview && record.status !== "approved" && record.status !== "rejected" && <section className="panel">
+            <h2 className="type-tagline text-slate-900">Reject case</h2>
+            <p className="mt-1 type-caption text-slate-500">Use only when the report is out of scope, duplicate, or cannot be substantiated. Record a clear reason.</p>
+            <label className="field mt-3"><span>Reason for rejection</span><textarea rows={3} value={rejectReason} onChange={(event) => setRejectReason(event.target.value)} placeholder="Explain the review decision and any follow-up needed." /></label>
+            <button type="button" disabled={busy || rejectReason.trim().length < 5} onClick={() => void action("reject", "POST", { reason: rejectReason })} className="secondary-button mt-3">Reject case</button>
+          </section>}
+
+          {canReview && <section className="panel">
             <div className="flex items-center gap-2"><ShieldCheck size={17} className="text-emerald-700" /><h2 className="type-tagline text-slate-900">Human verification</h2></div>
             <p className="mt-1 type-caption text-slate-500">All checks and a note are required before drafting a notice.</p>
             <div className="mt-4 space-y-3">{checklist.map((item, index) => <label key={item.item} className="flex min-h-11 items-start gap-3 rounded-lg border border-slate-200 p-3 type-body text-slate-700"><input className="mt-1.5 h-4 w-4 accent-emerald-700" type="checkbox" checked={item.checked} onChange={(event) => setChecklist((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, checked: event.target.checked } : entry))} /><span>{item.item}</span></label>)}</div>
             <label className="field mt-4"><span>Human reviewer note</span><textarea rows={3} value={verificationNote} onChange={(event) => setVerificationNote(event.target.value)} placeholder="Record what you checked; distinguish findings from assumptions." /></label>
             <button type="button" disabled={busy || !verified} onClick={() => void action("verify", "POST", { note: verificationNote, checklist })} className="secondary-button mt-4 min-h-11"><Check size={16} />Save verification</button>
-          </section>
+          </section>}
 
-          <section className="panel">
+          {(canReview || record.notice?.status === "approved") && <section className="panel">
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="type-tagline text-slate-900">Formal notice · Nepali and English</h2>{record.notice?.status === "approved" ? <span className="rounded-full bg-emerald-50 px-3 py-1 type-fine-print font-semibold text-emerald-800">APPROVED · NOT SENT</span> : record.notice && <span className="demo-badge">DRAFT</span>}</div>
             {!record.notice && <p className="mt-3 type-body text-slate-500">Complete human verification before creating a neutral notice draft.</p>}
             {record.notice && <div className="mt-4 space-y-4">
@@ -176,7 +185,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
               </div>}
               <p className="type-fine-print leading-4 text-slate-500">This draft requests review, inspection or testing only. It is not sent by the application.</p>
             </div>}
-          </section>
+          </section>}
 
           <section className="panel">
             <div className="flex items-center justify-between gap-2"><h2 className="type-tagline text-slate-900">Status timeline</h2><button onClick={() => window.print()} className="secondary-button min-h-11"><FileDown size={16} />Print</button></div>
@@ -185,14 +194,15 @@ export default function CaseDetailClient({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className="sticky-case-actions">
+      {canReview && <div className="sticky-case-actions">
         {!record.notice && <button type="button" disabled={busy || record.status !== "verified"} onClick={() => void action("notice", "POST", {})} className="primary-button min-h-11 flex-1 justify-center">{busy ? "Preparing…" : "Draft notice"}</button>}
         {record.notice?.status === "draft" && <div className="flex w-full flex-wrap gap-2">
-          <input className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 type-body" aria-label="Approver name" value={approver} onChange={(event) => setApprover(event.target.value)} placeholder="Your name to approve" />
-          <button type="button" disabled={busy || approver.trim().length < 2} onClick={() => void action("approve", "POST", { approver })} className="primary-button min-h-11 flex-1 justify-center">{busy ? "Saving…" : "Approve notice"}</button>
+          <p className="flex-1 self-center type-caption text-slate-500">Approval will be attributed to your signed-in officer profile.</p>
+          <button type="button" disabled={busy} onClick={() => void action("approve", "POST", {})} className="primary-button min-h-11 flex-1 justify-center">{busy ? "Saving…" : "Approve notice"}</button>
         </div>}
         {record.notice?.status === "approved" && <p className="w-full text-center type-body-strong text-emerald-800">Approved by a human · Not externally submitted</p>}
-      </div>
+      </div>}
+      {!canReview && record.status !== "approved" && <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4 type-body text-slate-600">This is a public tracking view. Detailed evidence and officer review actions are restricted to authorized officers. <Link href="/admin" className="font-semibold text-emerald-800 underline">Officer sign-in</Link>.</div>}
     </PageShell>
   );
 }

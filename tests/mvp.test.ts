@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { extractionSchema, reportInputSchema } from "../lib/models";
+import { extractionSchema, reportInputSchema, verificationInputSchema } from "../lib/models";
 import { findNearbyCluster } from "../lib/cluster";
-import { angularDifference, bearingDegrees, rankUpwindCandidates } from "../lib/upwind";
+import { angularDifference, bearingDegrees, distanceKm, rankUpwindCandidates } from "../lib/upwind";
 import { getOpenMeteo } from "../lib/weather/openMeteo";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -45,6 +45,22 @@ describe("AI extraction schema", () => {
   });
 });
 
+describe("officer verification schema", () => {
+  it("requires all four human review checks", () => {
+    const base = {
+      note: "Reviewed the report and supporting context.",
+      checklist: [
+        { item: "Report and photo consistency", checked: true },
+        { item: "Location plausibility", checked: true },
+        { item: "Weather context", checked: true },
+        { item: "Duplicate check", checked: true },
+      ],
+    };
+    expect(verificationInputSchema.safeParse(base).success).toBe(true);
+    expect(verificationInputSchema.safeParse({ ...base, checklist: base.checklist.slice(0, 3) }).success).toBe(false);
+  });
+});
+
 describe("Open-Meteo forecast lookup", () => {
   it("searches past the first hourly row before rejecting a time", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
@@ -73,6 +89,10 @@ describe("deterministic upwind ranking", () => {
     { id: "east", name: "Demo east zone", latitude: origin.latitude, longitude: origin.longitude + 0.01 },
     { id: "south", name: "Demo south zone", latitude: origin.latitude - 0.01, longitude: origin.longitude },
   ];
+
+  it("calculates great-circle distance in kilometres", () => {
+    expect(distanceKm({ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 1 })).toBeCloseTo(111.19, 1);
+  });
 
   it("calculates known cardinal bearings", () => {
     expect(bearingDegrees({ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 1 })).toBeCloseTo(90, 0);

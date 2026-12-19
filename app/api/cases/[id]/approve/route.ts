@@ -1,23 +1,30 @@
-import { z } from "zod";
-import { updateCase } from "@/lib/repository";
-
-const approveSchema = z.object({ approver: z.string().trim().min(2).max(120) });
+import { getCase, updateCase } from "@/lib/repository";
+import { canAccessCase, getStaffSession } from "@/lib/staff-auth";
 
 export async function POST(request: Request, context: RouteContext<"/api/cases/[id]/approve">) {
+  const staff = await getStaffSession(request);
+  if (!staff) return Response.json({ error: "Officer sign-in is required to approve a notice." }, { status: 401 });
+
   const { id } = await context.params;
-  const parsed = approveSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return Response.json({ error: "Enter the human approver's name." }, { status: 400 });
-  const record = await updateCase(id, (current) => {
-    if (!current.notice || current.notice.status !== "draft") return current;
+  const current = await getCase(id);
+  if (!current) return Response.json({ error: "Case not found." }, { status: 404 });
+  if (!canAccessCase(staff, current)) return Response.json({ error: "You are not authorized to review this case." }, { status: 403 });
+  if (!current.notice || current.notice.status !== "draft" || current.status !== "notice drafted") {
+    return Response.json({ error: "Only a drafted notice on a notice-drafted case can be approved." }, { status: 409 });
+  }
+
+  const approver = staff.displayName || staff.email || staff.userId;
+  const record = await updateCase(id, (latest) => {
+    if (!latest.notice || latest.notice.status !== "draft" || latest.status !== "notice drafted") return latest;
     const at = new Date().toISOString();
     return {
-      ...current,
+      ...latest,
       status: "approved",
-      notice: { ...current.notice, status: "approved", approver: parsed.data.approver, approvedAt: at },
-      timeline: [...current.timeline, { status: "approved", at, note: `Notice draft approved by ${parsed.data.approver}; not externally sent.` }],
+      notice: { ...latest.notice, status: "approved", approver, approvedAt: at },
+      timeline: [...latest.timeline, { status: "approved", at, note: `Notice draft approved by authenticated officer ${approver}; not externally sent.` }],
     };
   });
   if (!record) return Response.json({ error: "Case not found." }, { status: 404 });
-  if (record.status !== "approved") return Response.json({ error: "Only a drafted notice can be approved." }, { status: 409 });
+  if (record.status !== "approved") return Response.json({ error: "The notice changed before approval. Refresh and review it again." }, { status: 409 });
   return Response.json({ case: record });
 }

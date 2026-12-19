@@ -18,13 +18,12 @@ import {
 import Sidebar from "@/components/Sidebar";
 import StatCard from "@/components/StatCard";
 import ReportFeed from "@/components/ReportFeed";
+import type { CaseRecord } from "@/lib/models";
 
 const DashboardMap = dynamic(() => import("@/components/DashboardMap"), {
   ssr: false,
   loading: () => (
-    <div className="map-container flex items-center justify-center">
-      <p className="type-caption text-slate-500">Loading environmental map...</p>
-    </div>
+    <div className="map-container animate-pulse bg-slate-100" aria-label="Loading environmental map" />
   ),
 });
 
@@ -181,13 +180,15 @@ function WeatherCard() {
 }
 
 export default function Dashboard() {
-  const [caseCounts, setCaseCounts] = useState({ total: 24, underReview: 0, hotspots: 0, approved: 0 });
+  const [caseCounts, setCaseCounts] = useState({ total: 0, underReview: 0, hotspots: 0, approved: 0 });
+  const [dashboardCases, setDashboardCases] = useState<CaseRecord[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/cases", { signal: controller.signal }).then(async (response) => {
       if (!response.ok) throw new Error("Could not load case counts.");
-      const data = await response.json() as { cases: { status: string; cluster: { isHotspot: boolean } }[] };
+      const data = await response.json() as { cases: CaseRecord[] };
+      setDashboardCases(data.cases);
       setCaseCounts({
         total: data.cases.length,
         underReview: data.cases.filter((item) => item.status === "new" || item.status === "verified").length,
@@ -281,7 +282,7 @@ export default function Dashboard() {
                     Environmental report map
                   </h2>
                   <p className="mt-1 type-caption text-slate-500">
-                    Illustrative report locations around Biratnagar
+                    Live case register · approximate public locations
                   </p>
                 </div>
                 <a
@@ -292,7 +293,7 @@ export default function Dashboard() {
                 </a>
               </div>
 
-              <DashboardMap />
+              <DashboardMap reports={dashboardCases} />
 
               <div className="mt-4 flex flex-wrap gap-5 type-caption text-slate-500">
                 <span className="flex items-center gap-2">

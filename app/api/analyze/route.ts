@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { randomUUID } from "node:crypto";
 import industries from "@/data/industries.demo.json";
 import { assignNearestAuthority } from "@/lib/authority";
 import { findNearbyCluster } from "@/lib/cluster";
@@ -7,12 +8,15 @@ import { demoWeatherContext, listCases, makeFallbackExtraction, saveCase } from 
 import { rankUpwindCandidates } from "@/lib/upwind";
 import { analyzeImage, summarizeEvidence } from "@/lib/zai";
 import { getWeatherContext } from "@/lib/weather";
+import { uploadReportPhoto } from "@/lib/storage";
 
 const hits = new Map<string, { count: number; resetAt: number }>();
 const maxRequestChars = 8_000_000;
 
 function rateLimit(request: Request): boolean {
-  const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const address = request.headers.get("x-nf-client-connection-ip")?.trim()
+    ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+    ?? "unknown";
   const now = Date.now();
   const current = hits.get(address);
   if (!current || current.resetAt < now) {
@@ -46,7 +50,9 @@ export async function POST(request: NextRequest) {
   }
   const parsed = reportInputSchema.safeParse(json);
   if (!parsed.success) return Response.json({ error: "Please check the report details.", details: parsed.error.flatten() }, { status: 400 });
-  const input: ReportInput = parsed.data;
+  if (parsed.data.website?.trim()) return Response.json({ error: "The report could not be accepted." }, { status: 400 });
+  const input: ReportInput = { ...parsed.data };
+  delete input.website;
   if (input.imageDataUrl && !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(input.imageDataUrl)) {
     return Response.json({ error: "Upload a JPEG, PNG, or WebP photo." }, { status: 400 });
   }
@@ -125,13 +131,27 @@ export async function POST(request: NextRequest) {
     console.error("Evidence summary failed; using labelled fixture", error);
   }
   const now = new Date().toISOString();
+  const id = `KT-${randomUUID().slice(0, 8).toUpperCase()}`;
+  let imageStoragePath: string | undefined;
+  if (input.imageDataUrl && process.env.SUPABASE_URL && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)) {
+    try {
+      imageStoragePath = await uploadReportPhoto(input.imageDataUrl, id);
+    } catch (error) {
+      console.error("Private report photo storage failed", error);
+      return Response.json({ error: "The photo could not be stored securely. Please retry without the photo or try again later." }, { status: 502 });
+    }
+  }
   const record = {
     ...input,
+    id,
+    imageDataUrl: imageStoragePath ? undefined : input.imageDataUrl,
+    imageStoragePath,
     title: input.text.slice(0, 90),
     place: `${input.latitude.toFixed(5)}, ${input.longitude.toFixed(5)}`,
     status: "new" as const,
     createdAt: now,
-    isDemo: extractionSimulated || weather.simulated || evidenceSummarySimulated,
+    // Real resident submissions are not demo data. Simulation has separate flags.
+    isDemo: false,
     extraction,
     extractionSimulated,
     evidenceSummary: summary,
@@ -142,12 +162,13 @@ export async function POST(request: NextRequest) {
     authority,
     cluster,
     verification: [
-      { item: "Observation details reviewed", checked: false },
-      { item: "Location and time independently checked", checked: false },
-      { item: "Supporting evidence reviewed", checked: false },
+      { item: "Report and photo (if provided) are consistent", checked: false },
+      { item: "Location is plausible and time is coherent", checked: false },
+      { item: "Weather context and any source disagreement reviewed", checked: false },
+      { item: "Duplicate and nearby repeat reports checked", checked: false },
     ],
     timeline: [{ status: "new", at: now, note: "Report received; human verification required." }],
-  } satisfies Omit<CaseRecord, "id">;
+  } satisfies CaseRecord;
   const saved = await saveCase(record);
   return Response.json({ status: "created", case: { id: saved.id } }, { status: 201 });
 }
