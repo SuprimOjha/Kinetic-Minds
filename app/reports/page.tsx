@@ -67,6 +67,7 @@ export default function ReportsPage() {
   const cameraStream = useRef<MediaStream | null>(null);
   const [cases, setCases] = useState<CaseRecord[]>([]);
   const [text, setText] = useState("");
+  const [website, setWebsite] = useState("");
   const [language, setLanguage] = useState<"English" | "Nepali" | "Both">("Both");
   const [latitude, setLatitude] = useState(26.4525);
   const [longitude, setLongitude] = useState(87.2718);
@@ -256,6 +257,7 @@ export default function ReportsPage() {
           time: new Date(time).toISOString(),
           language,
           imageDataUrl: photo,
+          website,
       });
       const result = await new Promise<{ statusCode: number; data: {
         status?: string;
@@ -320,6 +322,7 @@ export default function ReportsPage() {
           </div>
           {error && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 type-body text-red-700">{error}</div>}
           <form onSubmit={handleSubmit} className="form-grid">
+            <div aria-hidden="true" className="absolute -left-[10000px] h-0 w-0 overflow-hidden"><label>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(event) => setWebsite(event.target.value)} /></label></div>
             <label className="field xl:col-span-2">
               <span>Observation (English or Nepali)</span>
               <textarea value={text} onChange={(event) => setText(event.target.value)} minLength={4} maxLength={4000} required rows={5} placeholder="Example: I noticed dark smoke near my neighborhood around 8 am. / बिहान करिब ८ बजे कालो धुवाँ देखेँ।" />
@@ -360,6 +363,7 @@ export default function ReportsPage() {
               </div>
               {showPicker && <div className="mt-3"><LocationPicker latitude={latitude} longitude={longitude} onPick={(lat, lon) => { setLatitude(Number(lat.toFixed(6))); setLongitude(Number(lon.toFixed(6))); setLocationMessage("Map point selected. Coordinates are approximate; please confirm."); }} /><p className="mt-2 type-caption text-slate-500">Tap the map to set the report location. Map tiles © OpenStreetMap.</p></div>}
             </div>
+            <div className="xl:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3 type-caption text-slate-600">Privacy: your original report details and photo are restricted to authorized reviewers. Public tracking uses an approximate location. Avoid including names or other private personal details in your description.</div>
             <div className="xl:col-span-2">
               <button disabled={busy} className="primary-button min-h-11 w-full justify-center sm:w-auto"><Send size={17} />{busy ? "Preparing your report…" : "Analyze and submit"}</button>
               {busy && <div className="mt-3" aria-live="polite"><div className="flex items-center gap-2 type-caption text-slate-500"><LoaderCircle size={14} className="animate-spin" />{photo ? `Uploading compressed photo and report · ${progress}%` : "Sending report for analysis"}</div><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${progress}%` }} /></div></div>}
@@ -377,7 +381,7 @@ export default function ReportsPage() {
         <section className="panel">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div><h2 className="type-tagline text-slate-900">Past reports</h2><p className="mt-1 type-caption text-slate-500">Demo entries are clearly identified.</p></div>
-            <select aria-label="Filter reports" className="min-h-11 rounded-lg border border-slate-200 bg-white px-3 type-caption" value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All statuses</option><option value="new">New</option><option value="verified">Verified</option><option value="notice drafted">Notice drafted</option><option value="approved">Approved</option></select>
+            <select aria-label="Filter reports" className="min-h-11 rounded-lg border border-slate-200 bg-white px-3 type-caption" value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All statuses</option><option value="new">New</option><option value="verified">Verified</option><option value="notice drafted">Notice drafted</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select>
           </div>
           <div className="divide-y divide-slate-100">
             {visibleCases.map((item) => <a href={`/cases/${item.id}`} key={item.id} className="block rounded-lg py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">
