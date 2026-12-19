@@ -10,7 +10,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. Use a phone-width viewport (360 px or wider) to test camera capture and the bottom navigation. Demo cases are available without API credentials.
+Open http://localhost:3000. Use a phone-width viewport (360 px or wider) to test live camera capture and the bottom navigation. Demo cases are available without API credentials.
 
 ## Assumptions and limitations
 
@@ -21,6 +21,7 @@ Open http://localhost:3000. Use a phone-width viewport (360 px or wider) to test
 - User submissions and compressed photos are written to `data/cases.json`. This is a local hackathon store, not a production database; serverless/ephemeral deployments may lose data and the JSON file is not a multi-user database.
 - Notices are drafts. Explicit human approval is required; approval only marks the draft approved and never sends it to an authority.
 - Photos are optional, resized client-side to a maximum 1280 px JPEG at approximately 0.8 quality, and capped server-side. Do not upload sensitive images.
+- “Open camera” requests a live device camera (rear-facing preferred on phones; the available webcam on laptops), and lets users switch cameras when the browser exposes multiple devices. Camera permission is required, and live access needs HTTPS or localhost; “Choose photo” remains available as a fallback.
 - Location is requested only after the user selects “Use my location”; manual coordinates and map selection are also available. The analysis is limited to the Biratnagar corridor coordinate bounds.
 - If `ZAI_API_KEY` is absent, `USE_FIXTURES=true`, or a provider fails, the workflow uses visibly labelled simulated extraction, summary, or notice content so the demo remains usable.
 
