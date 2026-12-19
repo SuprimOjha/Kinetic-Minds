@@ -40,7 +40,7 @@ function supabaseConfig() {
   // Prefer the current Supabase secret key; retain support for legacy service_role JWTs.
   const key = process.env.SUPABASE_SECRET_KEY?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
-  return { url: url.replace(/\\/+$/, ""), key, isLegacyJwt: key.startsWith("eyJ") };
+  return { url: url.replace(/\/+$/, ""), key, isLegacyJwt: key.startsWith("eyJ") };
 }
 
 function requireStorageConfiguration() {
@@ -78,7 +78,7 @@ function demoExtraction(seed: (typeof seedReports)[number]): Extraction {
   return {
     time: seed.time,
     place: seed.place,
-    symptoms: [seed.text.replace(/^DEMO:\\s*/, "")],
+    symptoms: [seed.text.replace(/^DEMO:\s*/, "")],
     plume_color: category === "smoke" ? "not specified" : null,
     plume_height_estimate: null,
     source_category: category,
