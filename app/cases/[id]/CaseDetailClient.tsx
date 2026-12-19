@@ -73,7 +73,11 @@ export default function CaseDetailClient({ id }: { id: string }) {
       setChecklist(data.case.verification);
       setNoticeNepali(data.case.notice?.nepali ?? "");
       setNoticeEnglish(data.case.notice?.english ?? "");
-      setMessage(data.simulated ? "A clearly labelled simulated draft is ready for human review." : "Saved. The case is still under human review.");
+      setMessage(data.case.status === "approved"
+        ? "Notice approved by a human; it has not been sent."
+        : data.simulated
+          ? "A clearly labelled simulated draft is ready for human review."
+          : "Saved. The case remains a draft for human review.");
       return true;
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "A network error occurred.");
