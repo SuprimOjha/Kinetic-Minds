@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, Check, FileDown, ShieldCheck, Wind } from "lucide-react";
+import { ArrowLeft, Check, FileDown, ShieldCheck, Wind } from "@/components/icons";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
 import type { CaseRecord, Verification, WeatherPoint } from "@/lib/models";
@@ -89,7 +89,7 @@ export default function CaseDetailClient({ id }: { id: string }) {
     }
   }
 
-  if (loading) return <PageShell title="Loading case" subtitle="Loading report and evidence"><div className="panel type-body text-slate-500">Please wait…</div></PageShell>;
+  if (loading) return <PageShell title="Case details" subtitle="Loading report and evidence"><div className="panel space-y-3" aria-label="Loading case details"><div className="h-4 w-1/3 animate-pulse rounded bg-slate-100" /><div className="h-7 w-2/3 animate-pulse rounded bg-slate-100" /><div className="h-40 animate-pulse rounded-lg bg-slate-100" /><div className="h-4 w-full animate-pulse rounded bg-slate-100" /><div className="h-4 w-4/5 animate-pulse rounded bg-slate-100" /></div></PageShell>;
   if (!record) return <PageShell title="Case unavailable" subtitle="The case could not be opened"><div className="panel"><p role="alert" className="type-body text-red-700">{error || "Case not found."}</p><Link href="/cases" className="mt-4 inline-flex min-h-11 items-center gap-2 type-body text-emerald-700"><ArrowLeft size={16} />Back to cases</Link></div></PageShell>;
   const verified = checklist.length === 4 && checklist.every((item) => item.checked) && verificationNote.trim().length >= 3;
 

@@ -2,12 +2,7 @@
 
 import Sidebar from "@/components/Sidebar";
 
-export default function PageShell({
-  title,
-  subtitle,
-  actions,
-  children,
-}: {
+export default function PageShell({ title, subtitle, actions, children }: {
   title: string;
   subtitle: string;
   actions?: React.ReactNode;
@@ -18,14 +13,14 @@ export default function PageShell({
       <Sidebar />
       <main className="dashboard-main">
         <header className="page-header">
-          <div>
+          <div className="min-w-0">
             <p className="type-caption text-slate-500">Kinetic Trace / Workspace</p>
-            <h1 className="mt-1 type-display-lg text-slate-900">{title}</h1>
-            <p className="mt-1 type-body text-slate-500">{subtitle}</p>
+            <h1 className="page-title mt-1 text-slate-900">{title}</h1>
+            <p className="mt-1 type-caption text-slate-500">{subtitle}</p>
           </div>
-          {actions}
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
-        <div className="px-6 py-7 lg:px-9">{children}</div>
+        <div className="page-content">{children}</div>
       </main>
     </div>
   );

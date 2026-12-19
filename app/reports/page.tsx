@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Camera, CheckCircle2, LoaderCircle, MapPin, Mic, Send, X } from "lucide-react";
+import { Camera, CheckCircle2, LoaderCircle, MapPin, Mic, Send, X } from "@/components/icons";
 import PageShell from "@/components/PageShell";
 import type { CaseRecord } from "@/lib/models";
 
