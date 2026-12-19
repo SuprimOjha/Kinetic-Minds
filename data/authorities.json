@@ -1,0 +1,8 @@
+[
+  {"id":"biratnagar","name":"Biratnagar Metropolitan City","municipality":"Biratnagar","latitude":26.4525,"longitude":87.2718,"scope":"Local environmental coordination and municipal services","isDemo":true},
+  {"id":"itahari","name":"Itahari Sub-Metropolitan City","municipality":"Itahari","latitude":26.6630,"longitude":87.2740,"scope":"Local environmental coordination and municipal services","isDemo":true},
+  {"id":"budhiganga","name":"Budhiganga Rural Municipality","municipality":"Budhiganga","latitude":26.4850,"longitude":87.2400,"scope":"Local environmental coordination and municipal services","isDemo":true},
+  {"id":"katahari","name":"Katahari Rural Municipality","municipality":"Katahari","latitude":26.3900,"longitude":87.2800,"scope":"Local environmental coordination and municipal services","isDemo":true},
+  {"id":"duhabi","name":"Duhabi Municipality","municipality":"Duhabi","latitude":26.6030,"longitude":87.2800,"scope":"Local environmental coordination and municipal services","isDemo":true},
+  {"id":"koshi-environment","name":"Provincial Environment Office (placeholder)","municipality":"Koshi Province","latitude":26.4500,"longitude":87.2700,"scope":"Provincial environmental coordination; office and remit require verification","isDemo":true}
+]

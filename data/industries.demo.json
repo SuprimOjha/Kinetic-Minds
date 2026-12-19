@@ -1,0 +1,12 @@
+[
+  {"id":"IND-DEMO-01","name":"Demo Industrial Cluster A","latitude":26.4650,"longitude":87.2600},
+  {"id":"IND-DEMO-02","name":"Demo Industrial Cluster B","latitude":26.4420,"longitude":87.2910},
+  {"id":"IND-DEMO-03","name":"Demo Industrial Cluster C","latitude":26.4800,"longitude":87.3150},
+  {"id":"IND-DEMO-04","name":"Demo Industrial Cluster D","latitude":26.6200,"longitude":87.2700},
+  {"id":"IND-DEMO-05","name":"Demo Industrial Cluster E","latitude":26.5100,"longitude":87.1800},
+  {"id":"IND-DEMO-06","name":"Demo Industrial Cluster F","latitude":26.6600,"longitude":87.2000},
+  {"id":"IND-DEMO-07","name":"Demo Industrial Cluster G","latitude":26.5500,"longitude":87.1200},
+  {"id":"IND-DEMO-08","name":"Demo Industrial Cluster H","latitude":26.7500,"longitude":87.2800},
+  {"id":"IND-DEMO-09","name":"Demo Industrial Cluster I","latitude":26.4200,"longitude":87.3500},
+  {"id":"IND-DEMO-10","name":"Demo Industrial Cluster J","latitude":26.7800,"longitude":87.1600}
+]

@@ -1,7 +1,7 @@
-
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import {
   Activity,
   FileText,
@@ -9,93 +9,206 @@ import {
   CheckCircle2,
   Plus,
   ArrowUpRight,
+  Camera,
+  Wind,
+  ShieldCheck,
+  Scale,
 } from "lucide-react";
 
 import Sidebar from "@/components/Sidebar";
 import StatCard from "@/components/StatCard";
 import ReportFeed from "@/components/ReportFeed";
 
-const DashboardMap = dynamic(
-  () => import("@/components/DashboardMap"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="map-container flex items-center justify-center">
-        <p className="text-sm text-slate-500">
-          Loading environmental map...
-        </p>
-      </div>
-    ),
-  }
-);
+const DashboardMap = dynamic(() => import("@/components/DashboardMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="map-container flex items-center justify-center">
+      <p className="text-sm text-slate-500">Loading environmental map...</p>
+    </div>
+  ),
+});
 
 const workflowSteps = [
-  {
-    number: "01",
-    title: "Community submission",
-    description: "Text, photograph and location",
-  },
-  {
-    number: "02",
-    title: "Evidence extraction",
-    description: "AI-assisted information structuring",
-  },
-  {
-    number: "03",
-    title: "Source analysis",
-    description: "Weather and geographic assessment",
-  },
-  {
-    number: "04",
-    title: "Human verification",
-    description: "Review evidence before action",
-  },
-  {
-    number: "05",
-    title: "Notice approval",
-    description: "Human-approved formal communication",
-  },
+  { number: "01", title: "Community submission", description: "Text, photo (camera) and location" },
+  { number: "02", title: "Image and evidence extraction", description: "Vision AI structures what the photo shows" },
+  { number: "03", title: "Weather and source analysis", description: "NASA POWER + forecast wind, upwind zone ranking" },
+  { number: "04", title: "Human verification", description: "Officer reviews evidence before action" },
+  { number: "05", title: "Notice approval", description: "Human-approved formal Nepali notice" },
 ];
+
+const ledgerFacts = [
+  "Duhabi Municipality sent notices requiring industries to run air and water tests.",
+  "Itahari, Budhiganga, Biratnagar and Katahari had not taken mandatory measures at the time of the report.",
+  "Only 14 industries in Koshi Province submitted test reports in FY 2025/26.",
+];
+
+type WeatherContext = {
+  forecast?: {
+    windSpeedKmh: number;
+    windFromDeg: number;
+    tempC: number;
+    humidity: number;
+    asOf: string;
+    source: string;
+  };
+  nasaPower?: {
+    windSpeedMs: number;
+    windFromDeg: number;
+    precipMm: number;
+    date: string;
+    source: string;
+  };
+  simulated?: boolean;
+};
+
+const COMPASS = [
+  "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+  "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW",
+];
+
+function compass(deg: number) {
+  return COMPASS[Math.round(deg / 22.5) % 16];
+}
+
+function WeatherCard() {
+  const [data, setData] = useState<WeatherContext | null>(null);
+  const [state, setState] = useState<"loading" | "ok" | "error">("loading");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/weather?lat=26.4525&lon=87.2718", { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error("weather unavailable");
+        return res.json();
+      })
+      .then((json: WeatherContext) => {
+        setData(json);
+        setState("ok");
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") setState("error");
+      });
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <div className="panel">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+            <Wind size={17} className="text-emerald-700" />
+            Weather context
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Biratnagar · used for upwind analysis
+          </p>
+        </div>
+        {data?.simulated && (
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">
+            SIMULATED FALLBACK
+          </span>
+        )}
+      </div>
+
+      {state === "loading" && (
+        <p className="mt-5 text-sm text-slate-500">Loading weather data...</p>
+      )}
+
+      {state === "error" && (
+        <p className="mt-5 text-sm text-slate-500">
+          Weather data is unavailable right now. Case analysis will use clearly
+          labelled fallback values.
+        </p>
+      )}
+
+      {state === "ok" && data && (
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          {data.forecast && (
+            <div className="rounded-lg border border-slate-200 p-3">
+              <p className="text-xs font-medium text-slate-500">
+                Forecast model · {data.forecast.source}
+              </p>
+              <p className="mt-2 text-lg font-semibold text-slate-900">
+                {data.forecast.windSpeedKmh.toFixed(0)} km/h from{" "}
+                {compass(data.forecast.windFromDeg)}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                {data.forecast.tempC.toFixed(0)}°C · {data.forecast.humidity}%
+                humidity
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                As of {data.forecast.asOf}
+              </p>
+            </div>
+          )}
+
+          {data.nasaPower && (
+            <div className="rounded-lg border border-slate-200 p-3">
+              <p className="text-xs font-medium text-slate-500">
+                Recent conditions · {data.nasaPower.source}
+              </p>
+              <p className="mt-2 text-lg font-semibold text-slate-900">
+                {data.nasaPower.windSpeedMs.toFixed(1)} m/s from{" "}
+                {compass(data.nasaPower.windFromDeg)}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Rain {data.nasaPower.precipMm.toFixed(1)} mm
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                Data date {data.nasaPower.date}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      <p className="mt-4 text-[11px] leading-5 text-slate-400">
+        Satellite and model data, not on-site measurement. NASA POWER lags real
+        time by days and uses a coarse grid, so it is shown as regional context
+        only.
+      </p>
+    </div>
+  );
+}
 
 export default function Dashboard() {
   return (
     <div className="min-h-screen bg-[#f7f9f8]">
       <Sidebar />
 
-      <main className="dashboard-main">
-        <header className="flex flex-col gap-4 border-b border-slate-200 bg-white px-6 py-5 sm:flex-row sm:items-center sm:justify-between lg:px-9">
+      <main className="dashboard-main pb-28 lg:pb-8">
+        <header className="flex flex-col gap-4 border-b border-slate-200 bg-white px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-9">
           <div>
-            <p className="text-sm text-slate-500">
-              Kinetic Trace / Workspace
-            </p>
-
+            <p className="text-sm text-slate-500">Kinetic Trace / Workspace</p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
               Environmental overview
             </h1>
-
             <p className="mt-1 text-sm text-slate-500">
-              Monitor reports and environmental evidence across Koshi Province.
+              Turn community reports into reviewable environmental evidence
+              across Koshi Province.
             </p>
           </div>
 
-          <a href="/reports" className="primary-button">
-            <Plus size={17} />
-            Submit a report
-          </a>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <a href="/reports?camera=1" className="primary-button justify-center">
+              <Camera size={17} />
+              Take a photo
+            </a>
+            <a href="/reports" className="primary-button justify-center">
+              <Plus size={17} />
+              Submit a report
+            </a>
+          </div>
         </header>
 
-        <div className="space-y-8 px-6 py-7 lg:px-9">
+        <div className="space-y-6 px-4 py-6 sm:px-6 lg:space-y-8 lg:px-9 lg:py-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-slate-900">
-                Workspace summary
-              </h2>
-
+              <h2 className="font-semibold text-slate-900">Workspace summary</h2>
               <p className="mt-1 text-sm text-slate-500">
                 Current demonstration environment
               </p>
             </div>
-
             <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800">
               DEMO DATA
             </span>
@@ -109,7 +222,6 @@ export default function Dashboard() {
               icon={FileText}
               trend="Demonstration dataset"
             />
-
             <StatCard
               title="Cases under review"
               value="08"
@@ -117,7 +229,6 @@ export default function Dashboard() {
               icon={Activity}
               trend="Not verified investigations"
             />
-
             <StatCard
               title="Evidence alerts"
               value="12"
@@ -125,7 +236,6 @@ export default function Dashboard() {
               icon={AlertTriangle}
               trend="Require human review"
             />
-
             <StatCard
               title="Notices approved"
               value="03"
@@ -142,12 +252,10 @@ export default function Dashboard() {
                   <h2 className="font-semibold text-slate-900">
                     Environmental report map
                   </h2>
-
                   <p className="mt-1 text-xs text-slate-500">
                     Illustrative report locations around Biratnagar
                   </p>
                 </div>
-
                 <a
                   href="/map"
                   className="flex items-center gap-1 text-sm font-medium text-emerald-700"
@@ -163,7 +271,6 @@ export default function Dashboard() {
                   <span className="h-2.5 w-2.5 rounded-full bg-orange-500" />
                   Air quality
                 </span>
-
                 <span className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
                   Water quality
@@ -171,34 +278,83 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="panel">
-              <h2 className="font-semibold text-slate-900">
-                Evidence workflow
-              </h2>
+            <div className="space-y-6">
+              <WeatherCard />
 
-              <p className="mt-1 text-xs text-slate-500">
-                How Kinetic Trace processes a community report.
-              </p>
+              <div className="panel">
+                <h2 className="font-semibold text-slate-900">Evidence workflow</h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  How Kinetic Trace processes a community report.
+                </p>
 
-              <div className="mt-7 space-y-6">
-                {workflowSteps.map((step) => (
-                  <div key={step.number} className="flex gap-4">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-xs font-semibold text-emerald-700">
-                      {step.number}
+                <div className="mt-6 space-y-5">
+                  {workflowSteps.map((step) => (
+                    <div key={step.number} className="flex gap-4">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-xs font-semibold text-emerald-700">
+                        {step.number}
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-medium text-slate-900">
+                          {step.title}
+                        </h3>
+                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                          {step.description}
+                        </p>
+                      </div>
                     </div>
-
-                    <div>
-                      <h3 className="text-sm font-medium text-slate-900">
-                        {step.title}
-                      </h3>
-
-                      <p className="mt-1 text-xs leading-5 text-slate-500">
-                        {step.description}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
+            </div>
+          </section>
+
+          <section className="grid gap-6 lg:grid-cols-2">
+            <div className="panel">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+                  <Scale size={17} className="text-emerald-700" />
+                  Compliance ledger
+                </h2>
+                <a href="/ledger" className="text-sm font-medium text-emerald-700">
+                  Open ledger
+                </a>
+              </div>
+              <p className="mt-1 text-xs text-slate-500">
+                Sourced facts only. Source: Rising Nepal, as reported; verify
+                the publication date.
+              </p>
+              <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-700">
+                {ledgerFacts.map((fact) => (
+                  <li key={fact} className="flex gap-2">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="panel">
+              <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+                <ShieldCheck size={17} className="text-emerald-700" />
+                Safeguards
+              </h2>
+              <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-700">
+                <li>
+                  Never names a factory as guilty. Shows candidate source zones
+                  with probabilities.
+                </li>
+                <li>
+                  Every notice needs a human Approve click before it is ready.
+                </li>
+                <li>
+                  AI reads photos and drafts text. Distance and wind geometry is
+                  calculated by code, not by the AI.
+                </li>
+                <li>
+                  No hardware or sensors. Weather inputs are satellite and
+                  model data and are labelled with source and time.
+                </li>
+              </ul>
             </div>
           </section>
 
@@ -208,20 +364,14 @@ export default function Dashboard() {
                 <h2 className="font-semibold text-slate-900">
                   Recent community reports
                 </h2>
-
                 <p className="mt-1 text-xs text-slate-500">
                   Sample records for demonstrating the reporting workflow.
                 </p>
               </div>
-
-              <a
-                href="/reports"
-                className="text-sm font-medium text-emerald-700"
-              >
+              <a href="/reports" className="text-sm font-medium text-emerald-700">
                 View reports
               </a>
             </div>
-
             <ReportFeed />
           </section>
 
@@ -232,6 +382,11 @@ export default function Dashboard() {
           </footer>
         </div>
       </main>
-    </div>
-  );
-}
+
+      <a
+        href="/reports?camera=1"
+        aria-label="Take a photo and submit a report"
+        className="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-white shadow-lg lg:hidden"
+      >
+        <Camera size={24} />
+      </a>
