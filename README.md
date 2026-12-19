@@ -24,7 +24,7 @@ Developed by **Kinetic Minds**
 
 ## Overview
 
-Kinetic Trace lets residents capture geotagged photo observations of suspected air pollution, enriches each report with weather context and deterministic geography, and prepares a **draft** notice for the relevant local authority. Every step stays under human review. Nothing is sent to an authority automatically.
+Kinetic Trace is a community-driven environmental monitoring platform designed to bridge the gap between citizens and environmental authorities across the Sunsari–Morang Industrial Corridor, Nepal.
 
 **Workflow**
 
