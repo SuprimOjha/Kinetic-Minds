@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Camera, CheckCircle2, LoaderCircle, MapPin, Mic, Send } from "lucide-react";
+import { Camera, CheckCircle2, LoaderCircle, MapPin, Mic, Send, X } from "lucide-react";
 import PageShell from "@/components/PageShell";
 import type { CaseRecord } from "@/lib/models";
 
@@ -30,7 +30,24 @@ function localDateTimeValue() {
   return new Date(now.getTime() - offset).toISOString().slice(0, 16);
 }
 
-async function compressPhoto(file: File): Promise<string> {
+function canvasToJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((result) => result
+      ? resolve(result)
+      : reject(new Error("Photo compression failed. Please choose another photo.")), "image/jpeg", 0.8);
+  });
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read the compressed photo."));
+    reader.onerror = () => reject(new Error("Could not read the compressed photo."));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function compressPhoto(file: Blob): Promise<string> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -40,20 +57,14 @@ async function compressPhoto(file: File): Promise<string> {
   if (!context) throw new Error("This browser could not prepare the photo. Try another image.");
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const blob = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Photo compression failed. Please choose another photo.")), "image/jpeg", 0.8);
-  });
-  return await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read the compressed photo."));
-    reader.onerror = () => reject(new Error("Could not read the compressed photo."));
-    reader.readAsDataURL(blob);
-  });
+  return blobToDataUrl(await canvasToJpeg(canvas));
 }
 
 export default function ReportsPage() {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const cameraStream = useRef<MediaStream | null>(null);
   const [cases, setCases] = useState<CaseRecord[]>([]);
   const [text, setText] = useState("");
   const [language, setLanguage] = useState<"English" | "Nepali" | "Both">("Both");
@@ -62,6 +73,10 @@ export default function ReportsPage() {
   const [time, setTime] = useState("");
   const [photo, setPhoto] = useState<string>();
   const [photoLabel, setPhotoLabel] = useState("");
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraLoading, setCameraLoading] = useState(false);
+  const [cameraDevices, setCameraDevices] = useState<MediaDeviceInfo[]>([]);
+  const [selectedCamera, setSelectedCamera] = useState("");
   const [locationMessage, setLocationMessage] = useState("Biratnagar demo location. Allow location access or select a point on the map.");
   const [showPicker, setShowPicker] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -86,6 +101,16 @@ export default function ReportsPage() {
   }, []);
 
   useEffect(() => {
+    if (cameraOpen && videoRef.current && cameraStream.current) {
+      videoRef.current.srcObject = cameraStream.current;
+    }
+  }, [cameraOpen]);
+
+  useEffect(() => () => {
+    cameraStream.current?.getTracks().forEach((track) => track.stop());
+  }, []);
+
+  useEffect(() => {
     const timer = window.setTimeout(() => setTime(localDateTimeValue()), 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -102,6 +127,80 @@ export default function ReportsPage() {
       setPhotoLabel(file.name);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The photo could not be prepared.");
+    }
+  }
+
+  function closeCamera() {
+    cameraStream.current?.getTracks().forEach((track) => track.stop());
+    cameraStream.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setCameraOpen(false);
+    setCameraDevices([]);
+    setSelectedCamera("");
+  }
+
+  async function openCamera(deviceId?: string) {
+    const mediaDevices = navigator.mediaDevices;
+    if (!mediaDevices?.getUserMedia) {
+      setError("Live camera needs a supported browser and a secure connection (HTTPS or localhost). Choose a photo instead.");
+      return;
+    }
+
+    closeCamera();
+    setCameraLoading(true);
+    setError("");
+    try {
+      const stream = await mediaDevices.getUserMedia({
+        audio: false,
+        video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: "environment" } },
+      });
+      cameraStream.current = stream;
+      setCameraOpen(true);
+      try {
+        const devices = (await mediaDevices.enumerateDevices()).filter((device) => device.kind === "videoinput");
+        const activeDeviceId = stream.getVideoTracks()[0]?.getSettings().deviceId;
+        setCameraDevices(devices);
+        setSelectedCamera(devices.some((device) => device.deviceId === activeDeviceId) ? activeDeviceId ?? "" : deviceId ?? "");
+      } catch {
+        setError("Camera is open, but the available camera list could not be loaded.");
+      }
+    } catch (reason) {
+      const errorName = reason instanceof DOMException ? reason.name : "";
+      if (errorName === "NotAllowedError" || errorName === "SecurityError") {
+        setError("Camera access was blocked. Allow camera permission in your browser settings, or choose a photo instead.");
+      } else if (errorName === "NotFoundError" || errorName === "OverconstrainedError") {
+        setError("That camera is unavailable. Try another camera or choose a photo instead.");
+      } else if (errorName === "NotReadableError") {
+        setError("The camera is already in use by another app. Close it there and try again.");
+      } else {
+        setError("Could not open the camera. Check browser permissions, or choose a photo instead.");
+      }
+    } finally {
+      setCameraLoading(false);
+    }
+  }
+
+  async function captureCameraPhoto() {
+    const video = videoRef.current;
+    if (!video || video.videoWidth === 0 || video.videoHeight === 0) {
+      setError("The camera is still starting. Wait a moment and try again.");
+      return;
+    }
+    try {
+      const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+      canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("This browser could not prepare the camera photo.");
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const compressed = await canvasToJpeg(canvas);
+      setPhoto(await blobToDataUrl(compressed));
+      setPhotoLabel("Camera capture");
+      closeCamera();
+      setError("");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The camera photo could not be prepared.");
     }
   }
 
@@ -232,9 +331,21 @@ export default function ReportsPage() {
             <div className="xl:col-span-2 rounded-lg border border-slate-200 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div><h3 className="text-sm font-semibold text-slate-800">Photo evidence</h3><p className="mt-1 text-xs text-slate-500">Optional. Resized to JPEG, max 1280 px before upload.</p></div>
-                <button type="button" onClick={() => fileInput.current?.click()} className="secondary-button min-h-11"><Camera size={17} />{photo ? "Change photo" : "Camera / photos"}</button>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" disabled={cameraLoading} onClick={() => void openCamera()} className="secondary-button min-h-11"><Camera size={17} />{cameraLoading ? "Opening camera…" : cameraOpen ? "Restart camera" : photo ? "Retake photo" : "Open camera"}</button>
+                  <button type="button" onClick={() => { closeCamera(); fileInput.current?.click(); }} className="secondary-button min-h-11">{photo ? "Choose another photo" : "Choose photo"}</button>
+                </div>
               </div>
               <input ref={fileInput} className="sr-only" type="file" accept="image/*" capture="environment" onChange={(event) => void pickPhoto(event.target.files?.[0])} />
+              {cameraOpen && <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <video ref={videoRef} autoPlay playsInline muted aria-label="Live camera preview" className="max-h-80 w-full rounded-lg bg-slate-950 object-contain" />
+                <p className="mt-2 text-xs text-slate-600">Live preview · no audio is recorded. Phone rear camera is preferred when available.</p>
+                <div className="mt-3 flex flex-wrap items-end gap-2">
+                  {cameraDevices.length > 1 && <label className="field min-w-48 flex-1"><span>Camera device</span><select value={selectedCamera} onChange={(event) => void openCamera(event.target.value)}><option value="" disabled>Select a camera</option>{cameraDevices.map((device, index) => <option key={device.deviceId} value={device.deviceId}>{device.label || `Camera ${index + 1}`}</option>)}</select></label>}
+                  <button type="button" onClick={() => void captureCameraPhoto()} className="primary-button min-h-11"><Camera size={17} />Take photo</button>
+                  <button type="button" onClick={closeCamera} className="secondary-button min-h-11"><X size={17} />Close camera</button>
+                </div>
+              </div>}
               {photo && <div className="mt-3 flex items-center gap-3"><div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200"><Image unoptimized fill sizes="80px" src={photo} alt="Compressed report preview" className="object-cover" /></div><div className="min-w-0"><p className="truncate text-sm font-medium text-slate-700">{photoLabel}</p><p className="text-xs text-emerald-700">Compressed and ready to submit</p><button type="button" onClick={() => { setPhoto(undefined); setPhotoLabel(""); }} className="mt-1 min-h-11 text-xs text-red-700">Remove photo</button></div></div>}
             </div>
             <label className="field xl:col-span-2"><span>Observation time</span><input type="datetime-local" value={time} onChange={(event) => setTime(event.target.value)} required /></label>
