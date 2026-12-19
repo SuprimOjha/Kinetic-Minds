@@ -54,7 +54,12 @@ export async function POST(request: NextRequest) {
   let extraction = makeFallbackExtraction(input);
   let extractionSimulated = true;
   try {
-    const analysis = await analyzeImage(input);
+    const analysis = await analyzeImage(input.imageDataUrl, input.text, {
+      latitude: input.latitude,
+      longitude: input.longitude,
+      time: input.time,
+      language: input.language,
+    });
     extraction = analysis.extraction;
     extractionSimulated = analysis.simulated;
   } catch (error) {

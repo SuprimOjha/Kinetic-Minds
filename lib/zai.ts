@@ -58,11 +58,16 @@ async function requestJson<T>(
 
 const extractionInstructions = `Analyze the resident's environmental observation and optional photo. Extract only visible or explicitly reported details. Never infer a named responsible facility, measurements, or certainty from appearance. Required JSON keys: time, place, symptoms (string array), plume_color (string or null), plume_height_estimate (string or null), source_category (smoke|dust|odour|water_discolouration|dumping_burning|unclear), missing_fields (string array), confidence (number 0..1), language (English|Nepali|Both).`;
 
-export async function analyzeImage(input: ReportInput): Promise<{ extraction: Extraction; simulated: boolean }> {
+export async function analyzeImage(
+  imageDataUrl: string | undefined,
+  text: string,
+  context: Omit<ReportInput, "text" | "imageDataUrl">,
+): Promise<{ extraction: Extraction; simulated: boolean }> {
+  const input: ReportInput = { ...context, text, imageDataUrl };
   const client = getClient();
   if (!client) return { extraction: makeFallbackExtraction(input), simulated: true };
   const content: OpenAI.Chat.Completions.ChatCompletionContentPart[] = [];
-  if (input.imageDataUrl) content.push({ type: "image_url", image_url: { url: input.imageDataUrl } });
+  if (imageDataUrl) content.push({ type: "image_url", image_url: { url: imageDataUrl } });
   content.push({
     type: "text",
     text: `${extractionInstructions}\nResident message: ${input.text}\nUser-provided time: ${input.time}\nUser-provided coordinates: ${input.latitude}, ${input.longitude}.`,

@@ -144,26 +144,44 @@ export default function ReportsPage() {
     setProgress(photo ? 25 : 55);
     setError("");
     try {
-      const response = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const payload = JSON.stringify({
           text: reportText,
           latitude,
           longitude,
           time: new Date(time).toISOString(),
           language,
           imageDataUrl: photo,
-        }),
       });
-      setProgress(88);
-      const data = await response.json() as {
+      const result = await new Promise<{ statusCode: number; data: {
         status?: string;
         case?: CaseRecord;
         questions?: string[];
         error?: string;
-      };
-      if (!response.ok) throw new Error(data.error ?? "Could not submit report. Please try again.");
+      } }>((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        request.open("POST", "/api/analyze");
+        request.setRequestHeader("Content-Type", "application/json");
+        request.timeout = 45_000;
+        request.upload.onprogress = (event) => {
+          if (event.lengthComputable) setProgress(10 + Math.round((event.loaded / event.total) * 70));
+        };
+        request.onload = () => {
+          try {
+            resolve({
+              statusCode: request.status,
+              data: JSON.parse(request.responseText) as { status?: string; case?: CaseRecord; questions?: string[]; error?: string },
+            });
+          } catch {
+            reject(new Error("The server returned an unreadable response. Please retry."));
+          }
+        };
+        request.onerror = () => reject(new Error("Network error while uploading. Your report was not submitted."));
+        request.ontimeout = () => reject(new Error("The request took too long. Check your connection and try again."));
+        request.send(payload);
+      });
+      setProgress(90);
+      const { data } = result;
+      if (result.statusCode < 200 || result.statusCode >= 300) throw new Error(data.error ?? "Could not submit report. Please try again.");
       if (data.status === "follow_up") {
         setQuestions(data.questions ?? ["Please add more detail about your observation."]);
         setProgress(100);
@@ -227,7 +245,7 @@ export default function ReportsPage() {
             </div>
             <div className="xl:col-span-2">
               <button disabled={busy} className="primary-button min-h-11 w-full justify-center sm:w-auto"><Send size={17} />{busy ? "Preparing your report…" : "Analyze and submit"}</button>
-              {busy && <div className="mt-3" aria-live="polite"><div className="flex items-center gap-2 text-xs text-slate-500"><LoaderCircle size={14} className="animate-spin" />{photo ? "Compressing and securely sending photo + report" : "Sending report for analysis"}</div><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${progress}%` }} /></div></div>}
+              {busy && <div className="mt-3" aria-live="polite"><div className="flex items-center gap-2 text-xs text-slate-500"><LoaderCircle size={14} className="animate-spin" />{photo ? `Uploading compressed photo and report · ${progress}%` : "Sending report for analysis"}</div><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${progress}%` }} /></div></div>}
             </div>
           </form>
 
