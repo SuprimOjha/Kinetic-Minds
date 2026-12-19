@@ -4,8 +4,6 @@ import { createSignedPhotoUrl } from "@/lib/storage";
 
 type CaseRouteContext = { params: Promise<{ id: string }> };
 
-export const runtime = "nodejs";
-
 export async function GET(request: Request, context: CaseRouteContext) {
   const { id } = await context.params;
   try {
