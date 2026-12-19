@@ -315,10 +315,10 @@ export default function ReportsPage() {
       <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <section className="panel">
           <div className="mb-5">
-            <h2 className="font-semibold text-slate-900">Community report</h2>
-            <p className="mt-1 text-sm leading-5 text-slate-500">Share what you observed, when, and where. Only send a photo if it is safe.</p>
+            <h2 className="type-tagline text-slate-900">Community report</h2>
+            <p className="mt-1 type-body text-slate-500">Share what you observed, when, and where. Only send a photo if it is safe.</p>
           </div>
-          {error && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+          {error && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 type-body text-red-700">{error}</div>}
           <form onSubmit={handleSubmit} className="form-grid">
             <label className="field xl:col-span-2">
               <span>Observation (English or Nepali)</span>
@@ -330,7 +330,7 @@ export default function ReportsPage() {
             </div>
             <div className="xl:col-span-2 rounded-lg border border-slate-200 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div><h3 className="text-sm font-semibold text-slate-800">Photo evidence</h3><p className="mt-1 text-xs text-slate-500">Optional. Resized to JPEG, max 1280 px before upload.</p></div>
+                <div><h3 className="type-body-strong text-slate-800">Photo evidence</h3><p className="mt-1 type-caption text-slate-500">Optional. Resized to JPEG, max 1280 px before upload.</p></div>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" disabled={cameraLoading} onClick={() => void openCamera()} className="secondary-button min-h-11"><Camera size={17} />{cameraLoading ? "Opening camera…" : cameraOpen ? "Restart camera" : photo ? "Retake photo" : "Open camera"}</button>
                   <button type="button" onClick={() => { closeCamera(); fileInput.current?.click(); }} className="secondary-button min-h-11">{photo ? "Choose another photo" : "Choose photo"}</button>
@@ -339,36 +339,36 @@ export default function ReportsPage() {
               <input ref={fileInput} className="sr-only" type="file" accept="image/*" capture="environment" onChange={(event) => void pickPhoto(event.target.files?.[0])} />
               {cameraOpen && <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <video ref={videoRef} autoPlay playsInline muted aria-label="Live camera preview" className="max-h-80 w-full rounded-lg bg-slate-950 object-contain" />
-                <p className="mt-2 text-xs text-slate-600">Live preview · no audio is recorded. Phone rear camera is preferred when available.</p>
+                <p className="mt-2 type-caption text-slate-600">Live preview · no audio is recorded. Phone rear camera is preferred when available.</p>
                 <div className="mt-3 flex flex-wrap items-end gap-2">
                   {cameraDevices.length > 1 && <label className="field min-w-48 flex-1"><span>Camera device</span><select value={selectedCamera} onChange={(event) => void openCamera(event.target.value)}><option value="" disabled>Select a camera</option>{cameraDevices.map((device, index) => <option key={device.deviceId} value={device.deviceId}>{device.label || `Camera ${index + 1}`}</option>)}</select></label>}
                   <button type="button" onClick={() => void captureCameraPhoto()} className="primary-button min-h-11"><Camera size={17} />Take photo</button>
                   <button type="button" onClick={closeCamera} className="secondary-button min-h-11"><X size={17} />Close camera</button>
                 </div>
               </div>}
-              {photo && <div className="mt-3 flex items-center gap-3"><div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200"><Image unoptimized fill sizes="80px" src={photo} alt="Compressed report preview" className="object-cover" /></div><div className="min-w-0"><p className="truncate text-sm font-medium text-slate-700">{photoLabel}</p><p className="text-xs text-emerald-700">Compressed and ready to submit</p><button type="button" onClick={() => { setPhoto(undefined); setPhotoLabel(""); }} className="mt-1 min-h-11 text-xs text-red-700">Remove photo</button></div></div>}
+              {photo && <div className="mt-3 flex items-center gap-3"><div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200"><Image unoptimized fill sizes="80px" src={photo} alt="Compressed report preview" className="object-cover" /></div><div className="min-w-0"><p className="truncate type-body-strong text-slate-700">{photoLabel}</p><p className="type-caption text-emerald-700">Compressed and ready to submit</p><button type="button" onClick={() => { setPhoto(undefined); setPhotoLabel(""); }} className="mt-1 min-h-11 type-caption text-red-700">Remove photo</button></div></div>}
             </div>
             <label className="field xl:col-span-2"><span>Observation time</span><input type="datetime-local" value={time} onChange={(event) => setTime(event.target.value)} required /></label>
             <div className="xl:col-span-2 rounded-lg border border-slate-200 p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0"><h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800"><MapPin size={16} className="text-emerald-700" />Location</h3><p className="mt-1 text-xs leading-5 text-slate-500">{locationMessage}</p></div>
+                <div className="min-w-0"><h3 className="flex items-center gap-2 type-body-strong text-slate-800"><MapPin size={16} className="text-emerald-700" />Location</h3><p className="mt-1 type-caption text-slate-500">{locationMessage}</p></div>
                 <div className="flex flex-wrap gap-2"><button type="button" onClick={locateMe} className="secondary-button min-h-11">Use my location</button><button type="button" onClick={() => setShowPicker((current) => !current)} className="secondary-button min-h-11">{showPicker ? "Hide map" : "Pick on map"}</button></div>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <label className="field"><span>Latitude</span><input type="number" step="0.000001" min="26" max="27" value={latitude} onChange={(event) => setLatitude(Number(event.target.value))} required /></label>
                 <label className="field"><span>Longitude</span><input type="number" step="0.000001" min="86" max="88" value={longitude} onChange={(event) => setLongitude(Number(event.target.value))} required /></label>
               </div>
-              {showPicker && <div className="mt-3"><LocationPicker latitude={latitude} longitude={longitude} onPick={(lat, lon) => { setLatitude(Number(lat.toFixed(6))); setLongitude(Number(lon.toFixed(6))); setLocationMessage("Map point selected. Coordinates are approximate; please confirm."); }} /><p className="mt-2 text-xs text-slate-500">Tap the map to set the report location. Map tiles © OpenStreetMap.</p></div>}
+              {showPicker && <div className="mt-3"><LocationPicker latitude={latitude} longitude={longitude} onPick={(lat, lon) => { setLatitude(Number(lat.toFixed(6))); setLongitude(Number(lon.toFixed(6))); setLocationMessage("Map point selected. Coordinates are approximate; please confirm."); }} /><p className="mt-2 type-caption text-slate-500">Tap the map to set the report location. Map tiles © OpenStreetMap.</p></div>}
             </div>
             <div className="xl:col-span-2">
               <button disabled={busy} className="primary-button min-h-11 w-full justify-center sm:w-auto"><Send size={17} />{busy ? "Preparing your report…" : "Analyze and submit"}</button>
-              {busy && <div className="mt-3" aria-live="polite"><div className="flex items-center gap-2 text-xs text-slate-500"><LoaderCircle size={14} className="animate-spin" />{photo ? `Uploading compressed photo and report · ${progress}%` : "Sending report for analysis"}</div><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${progress}%` }} /></div></div>}
+              {busy && <div className="mt-3" aria-live="polite"><div className="flex items-center gap-2 type-caption text-slate-500"><LoaderCircle size={14} className="animate-spin" />{photo ? `Uploading compressed photo and report · ${progress}%` : "Sending report for analysis"}</div><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${progress}%` }} /></div></div>}
             </div>
           </form>
 
           {questions.length > 0 && <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
-            <h3 className="font-semibold text-amber-900">A little more information would help</h3>
-            <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-amber-900">{questions.map((question) => <li key={question}>{question}</li>)}</ul>
+            <h3 className="type-tagline text-amber-900">A little more information would help</h3>
+            <ul className="mt-2 list-inside list-disc space-y-1 type-body text-amber-900">{questions.map((question) => <li key={question}>{question}</li>)}</ul>
             <label className="field mt-4"><span>Your clarification</span><textarea rows={3} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Add details, then continue." /></label>
             <button type="button" disabled={busy || answer.trim().length < 3} onClick={() => { setText((current) => `${current}\nAdditional details: ${answer.trim()}`); setQuestions([]); setAnswer(""); void sendReport(`${text}\nAdditional details: ${answer.trim()}`); }} className="primary-button mt-3 min-h-11"><CheckCircle2 size={17} />Continue analysis</button>
           </div>}
@@ -376,16 +376,16 @@ export default function ReportsPage() {
 
         <section className="panel">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div><h2 className="font-semibold text-slate-900">Past reports</h2><p className="mt-1 text-xs text-slate-500">Demo entries are clearly identified.</p></div>
-            <select aria-label="Filter reports" className="min-h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm" value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All statuses</option><option value="new">New</option><option value="verified">Verified</option><option value="notice drafted">Notice drafted</option><option value="approved">Approved</option></select>
+            <div><h2 className="type-tagline text-slate-900">Past reports</h2><p className="mt-1 type-caption text-slate-500">Demo entries are clearly identified.</p></div>
+            <select aria-label="Filter reports" className="min-h-11 rounded-lg border border-slate-200 bg-white px-3 type-caption" value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All statuses</option><option value="new">New</option><option value="verified">Verified</option><option value="notice drafted">Notice drafted</option><option value="approved">Approved</option></select>
           </div>
           <div className="divide-y divide-slate-100">
             {visibleCases.map((item) => <a href={`/cases/${item.id}`} key={item.id} className="block rounded-lg py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">
-              <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-semibold text-emerald-700">{item.id}</span>{item.isDemo && <span className="demo-badge">DEMO DATA</span>}<span className="category-pill">{item.extraction.source_category.replaceAll("_", " ")}</span></div>
-              <h3 className="mt-2 text-sm font-medium text-slate-900">{item.title}</h3>
-              <p className="mt-1 text-xs text-slate-500">{item.place} · {item.status}</p>
+              <div className="flex flex-wrap items-center gap-2"><span className="type-caption-strong text-emerald-700">{item.id}</span>{item.isDemo && <span className="demo-badge">DEMO DATA</span>}<span className="category-pill">{item.extraction.source_category.replaceAll("_", " ")}</span></div>
+              <h3 className="mt-2 type-body-strong text-slate-900">{item.title}</h3>
+              <p className="mt-1 type-caption text-slate-500">{item.place} · {item.status}</p>
             </a>)}
-            {visibleCases.length === 0 && <p className="py-6 text-sm text-slate-500">No reports match this filter.</p>}
+            {visibleCases.length === 0 && <p className="py-6 type-body text-slate-500">No reports match this filter.</p>}
           </div>
         </section>
       </div>

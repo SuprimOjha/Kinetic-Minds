@@ -20,11 +20,11 @@ export default function StatCard({
     <div className="stat-card">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-slate-500">{title}</p>
-          <h3 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
+          <p className="type-caption text-slate-500">{title}</p>
+          <h3 className="mt-3 type-display-lg text-slate-900">
             {value}
           </h3>
-          <p className="mt-2 text-xs text-slate-500">{description}</p>
+          <p className="mt-2 type-caption text-slate-500">{description}</p>
         </div>
 
         <div className="rounded-xl bg-emerald-50 p-3 text-emerald-700">
@@ -33,7 +33,7 @@ export default function StatCard({
       </div>
 
       {trend && (
-        <p className="mt-5 text-xs font-medium text-slate-500">
+        <p className="mt-5 type-fine-print text-slate-500">
           {trend}
         </p>
       )}

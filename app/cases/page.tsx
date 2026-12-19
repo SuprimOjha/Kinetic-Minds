@@ -31,23 +31,23 @@ export default function CasesPage() {
     <PageShell title="Case investigations" subtitle="Review submitted observations, evidence, and human-approved actions">
       <section className="panel">
         <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div><h2 className="font-semibold text-slate-900">Case register</h2><p className="mt-1 text-xs text-slate-500">{cases.length} reports including explicitly labelled demonstration records</p></div>
-          <label className="relative"><Search size={16} className="absolute left-3 top-3 text-slate-400" /><input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search cases" placeholder="Search reports" className="min-h-11 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-sm sm:w-64" /></label>
+          <div><h2 className="type-tagline text-slate-900">Case register</h2><p className="mt-1 type-caption text-slate-500">{cases.length} reports including explicitly labelled demonstration records</p></div>
+          <label className="relative"><Search size={16} className="absolute left-3 top-3.5 text-slate-400" /><input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search cases" placeholder="Search reports" className="min-h-11 w-full rounded-lg border border-slate-200 pl-9 pr-3 type-caption sm:w-64" /></label>
         </div>
         <div className="mb-5 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Filter by case status">
-          {filters.map((status) => <button key={status} role="tab" aria-selected={filter === status} onClick={() => setFilter(status)} className={`min-h-11 shrink-0 rounded-full border px-4 text-xs font-medium capitalize ${filter === status ? "border-emerald-700 bg-emerald-700 text-white" : "border-slate-200 text-slate-600"}`}>{status}</button>)}
+          {filters.map((status) => <button key={status} role="tab" aria-selected={filter === status} onClick={() => setFilter(status)} className={`min-h-11 shrink-0 rounded-full border px-4 type-button-utility capitalize ${filter === status ? "border-emerald-700 bg-emerald-700 text-white" : "border-slate-200 text-slate-600"}`}>{status}</button>)}
         </div>
-        {error && <p role="alert" className="mb-4 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="mb-4 type-body text-red-700">{error}</p>}
         <div className="grid gap-3 md:grid-cols-2">
           {visible.map((item) => <Link href={`/cases/${item.id}`} key={item.id} className="rounded-lg border border-slate-200 p-4 transition-colors hover:border-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">
-            <div className="flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-emerald-700">{item.id}</span>{item.isDemo && <span className="demo-badge">DEMO DATA</span>}{(item.weather.simulated || item.extractionSimulated) && <span className="simulated-badge">SIMULATED</span>}</div>
-            <h3 className="mt-3 font-medium text-slate-900">{item.title}</h3>
-            <p className="mt-1 line-clamp-2 text-sm text-slate-500">{item.evidenceSummary}</p>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs"><span className="text-slate-500">{item.place} · {item.extraction.source_category.replaceAll("_", " ")}</span><span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium capitalize text-slate-700">{item.status}</span></div>
-            <span className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-emerald-700">Open case <ArrowUpRight size={15} /></span>
+            <div className="flex flex-wrap items-center gap-2"><span className="type-caption-strong text-emerald-700">{item.id}</span>{item.isDemo && <span className="demo-badge">DEMO DATA</span>}{(item.weather.simulated || item.extractionSimulated) && <span className="simulated-badge">SIMULATED</span>}</div>
+            <h3 className="mt-3 type-body-strong text-slate-900">{item.title}</h3>
+            <p className="mt-1 line-clamp-2 type-body text-slate-500">{item.evidenceSummary}</p>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 type-caption"><span className="text-slate-500">{item.place} · {item.extraction.source_category.replaceAll("_", " ")}</span><span className="rounded-full bg-slate-100 px-2.5 py-1 type-caption text-slate-700">{item.status}</span></div>
+            <span className="mt-4 inline-flex min-h-11 items-center gap-1 type-body text-emerald-700">Open case <ArrowUpRight size={15} /></span>
           </Link>)}
         </div>
-        {visible.length === 0 && <p className="py-8 text-center text-sm text-slate-500">No cases match these filters.</p>}
+        {visible.length === 0 && <p className="py-8 text-center type-body text-slate-500">No cases match these filters.</p>}
       </section>
     </PageShell>
   );

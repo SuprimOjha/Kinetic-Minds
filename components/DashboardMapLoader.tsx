@@ -9,7 +9,7 @@ const DashboardMap = dynamic(
     ssr: false,
     loading: () => (
       <div className="map-container flex items-center justify-center">
-        <p className="text-sm text-slate-500">
+        <p className="type-caption text-slate-500">
           Loading environmental map...
         </p>
       </div>

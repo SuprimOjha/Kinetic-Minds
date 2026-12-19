@@ -58,11 +58,11 @@ export default function EnvironmentalMap({ reports }: { reports: CaseRecord[] })
         <label><input type="checkbox" checked={showHotspots} onChange={(event) => setShowHotspots(event.target.checked)} /> Hotspots</label>
       </div>
       {selected && <div className="map-summary-sheet">
-        <button type="button" aria-label="Close report summary" onClick={() => setSelected(null)} className="float-right min-h-11 px-3 text-slate-500">Close</button>
-        <p className="text-xs font-semibold text-emerald-700">{selected.id} · {selected.status}</p>
-        <h3 className="mt-1 text-sm font-semibold text-slate-900">{selected.title}</h3>
-        <p className="mt-1 text-xs text-slate-500">{selected.place} · {selected.extraction.source_category.replaceAll("_", " ")}</p>
-        <p className="mt-2 text-xs leading-5 text-slate-600">{selected.isDemo ? "DEMO DATA; not verified." : "Community report; not verified."}</p>
+        <button type="button" aria-label="Close report summary" onClick={() => setSelected(null)} className="float-right min-h-11 px-3 type-button-utility text-slate-500">Close</button>
+        <p className="type-caption-strong text-emerald-700">{selected.id} · {selected.status}</p>
+        <h3 className="mt-1 type-body-strong text-slate-900">{selected.title}</h3>
+        <p className="mt-1 type-caption text-slate-500">{selected.place} · {selected.extraction.source_category.replaceAll("_", " ")}</p>
+        <p className="mt-2 type-caption text-slate-600">{selected.isDemo ? "DEMO DATA; not verified." : "Community report; not verified."}</p>
       </div>}
     </div>
   );

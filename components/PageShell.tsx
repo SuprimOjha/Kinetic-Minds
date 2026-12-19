@@ -19,9 +19,9 @@ export default function PageShell({
       <main className="dashboard-main">
         <header className="page-header">
           <div>
-            <p className="text-sm text-slate-500">Kinetic Trace / Workspace</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
-            <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
+            <p className="type-caption text-slate-500">Kinetic Trace / Workspace</p>
+            <h1 className="mt-1 type-display-lg text-slate-900">{title}</h1>
+            <p className="mt-1 type-body text-slate-500">{subtitle}</p>
           </div>
           {actions}
         </header>

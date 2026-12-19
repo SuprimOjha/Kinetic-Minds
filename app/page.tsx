@@ -23,7 +23,7 @@ const DashboardMap = dynamic(() => import("@/components/DashboardMap"), {
   ssr: false,
   loading: () => (
     <div className="map-container flex items-center justify-center">
-      <p className="text-sm text-slate-500">Loading environmental map...</p>
+      <p className="type-caption text-slate-500">Loading environmental map...</p>
     </div>
   ),
 });
@@ -98,16 +98,16 @@ function WeatherCard() {
     <div className="panel">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+          <h2 className="flex items-center gap-2 type-tagline text-slate-900">
             <Wind size={17} className="text-emerald-700" />
             Weather context
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 type-caption text-slate-500">
             Biratnagar · used for upwind analysis
           </p>
         </div>
         {data?.simulated && (
-          <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 type-micro-legal font-semibold text-amber-800">
             {data.forecast?.simulated && data.nasaPower?.simulated
               ? "WEATHER SIMULATED"
               : data.forecast?.simulated
@@ -120,11 +120,11 @@ function WeatherCard() {
       </div>
 
       {state === "loading" && (
-        <p className="mt-5 text-sm text-slate-500">Loading weather data...</p>
+        <p className="mt-5 type-body text-slate-500">Loading weather data...</p>
       )}
 
       {state === "error" && (
-        <p className="mt-5 text-sm text-slate-500">
+        <p className="mt-5 type-body text-slate-500">
           Weather data is unavailable right now. Case analysis will use clearly
           labelled fallback values.
         </p>
@@ -134,18 +134,18 @@ function WeatherCard() {
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           {data.forecast && (
             <div className="rounded-lg border border-slate-200 p-3">
-              <p className="text-xs font-medium text-slate-500">
+              <p className="type-caption text-slate-500">
                 Forecast model · {data.forecast.source}
               </p>
-              <p className="mt-2 text-lg font-semibold text-slate-900">
+              <p className="mt-2 type-tagline text-slate-900">
                 {data.forecast.windSpeedKmh?.toFixed(0) ?? "—"} km/h from{" "}
                 {data.forecast.windDirectionDeg === undefined ? "—" : compass(data.forecast.windDirectionDeg)}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 type-caption text-slate-500">
                 {data.forecast.temperatureC?.toFixed(0) ?? "—"}°C · {data.forecast.humidityPct ?? "—"}%
                 humidity
               </p>
-              <p className="mt-1 text-[11px] text-slate-400">
+              <p className="mt-2 type-fine-print text-slate-400">
                 As of {data.forecast.observedAt}
               </p>
             </div>
@@ -153,17 +153,17 @@ function WeatherCard() {
 
           {data.nasaPower && (
             <div className="rounded-lg border border-slate-200 p-3">
-              <p className="text-xs font-medium text-slate-500">
+              <p className="type-caption text-slate-500">
                 Recent conditions · {data.nasaPower.source}
               </p>
-              <p className="mt-2 text-lg font-semibold text-slate-900">
+              <p className="mt-2 type-tagline text-slate-900">
                 {((data.nasaPower.windSpeedKmh ?? 0) / 3.6).toFixed(1)} m/s from{" "}
                 {data.nasaPower.windDirectionDeg === undefined ? "—" : compass(data.nasaPower.windDirectionDeg)}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 type-caption text-slate-500">
                 Rain {data.nasaPower.precipitationMm?.toFixed(1) ?? "—"} mm
               </p>
-              <p className="mt-1 text-[11px] text-slate-400">
+              <p className="mt-2 type-fine-print text-slate-400">
                 Data date {data.nasaPower.observedAt}
               </p>
             </div>
@@ -171,7 +171,7 @@ function WeatherCard() {
         </div>
       )}
 
-      <p className="mt-4 text-[11px] leading-5 text-slate-400">
+      <p className="mt-4 type-micro-legal leading-4 text-slate-400">
         Satellite and model data, not on-site measurement. NASA POWER lags real
         time by days and uses a coarse grid, so it is shown as regional context
         only.
@@ -207,11 +207,11 @@ export default function Dashboard() {
       <main className="dashboard-main pb-28 lg:pb-8">
         <header className="flex flex-col gap-4 border-b border-slate-200 bg-white px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-9">
           <div>
-            <p className="text-sm text-slate-500">Kinetic Trace / Workspace</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
+            <p className="type-caption text-slate-500">Kinetic Trace / Workspace</p>
+            <h1 className="mt-1 type-display-lg text-slate-900">
               Environmental overview
             </h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 type-body text-slate-500">
               Turn community reports into reviewable environmental evidence
               across Koshi Province.
             </p>
@@ -232,12 +232,12 @@ export default function Dashboard() {
         <div className="space-y-6 px-4 py-6 sm:px-6 lg:space-y-8 lg:px-9 lg:py-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-slate-900">Workspace summary</h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <h2 className="type-tagline text-slate-900">Workspace summary</h2>
+              <p className="mt-1 type-caption text-slate-500">
                 Current demonstration environment
               </p>
             </div>
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800">
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 type-fine-print font-semibold text-amber-800">
               DEMO DATA
             </span>
           </div>
@@ -277,16 +277,16 @@ export default function Dashboard() {
             <div className="panel">
               <div className="mb-5 flex items-center justify-between">
                 <div>
-                  <h2 className="font-semibold text-slate-900">
+                  <h2 className="type-tagline text-slate-900">
                     Environmental report map
                   </h2>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 type-caption text-slate-500">
                     Illustrative report locations around Biratnagar
                   </p>
                 </div>
                 <a
                   href="/map"
-                  className="flex items-center gap-1 text-sm font-medium text-emerald-700"
+                  className="flex items-center gap-1 type-body text-emerald-700"
                 >
                   Explore <ArrowUpRight size={15} />
                 </a>
@@ -294,7 +294,7 @@ export default function Dashboard() {
 
               <DashboardMap />
 
-              <div className="mt-4 flex flex-wrap gap-5 text-xs text-slate-500">
+              <div className="mt-4 flex flex-wrap gap-5 type-caption text-slate-500">
                 <span className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-orange-500" />
                   Air quality
@@ -310,22 +310,22 @@ export default function Dashboard() {
               <WeatherCard />
 
               <div className="panel">
-                <h2 className="font-semibold text-slate-900">Evidence workflow</h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <h2 className="type-tagline text-slate-900">Evidence workflow</h2>
+                <p className="mt-1 type-caption text-slate-500">
                   How Kinetic Trace processes a community report.
                 </p>
 
                 <div className="mt-6 space-y-5">
                   {workflowSteps.map((step) => (
                     <div key={step.number} className="flex gap-4">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-xs font-semibold text-emerald-700">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 type-caption-strong text-emerald-700">
                         {step.number}
                       </div>
                       <div>
-                        <h3 className="text-sm font-medium text-slate-900">
+                        <h3 className="type-body-strong text-slate-900">
                           {step.title}
                         </h3>
-                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                        <p className="mt-1 type-caption text-slate-500">
                           {step.description}
                         </p>
                       </div>
@@ -339,22 +339,22 @@ export default function Dashboard() {
           <section className="grid gap-6 lg:grid-cols-2">
             <div className="panel">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+                <h2 className="flex items-center gap-2 type-tagline text-slate-900">
                   <Scale size={17} className="text-emerald-700" />
                   Compliance ledger
                 </h2>
-                <a href="/ledger" className="text-sm font-medium text-emerald-700">
+                <a href="/ledger" className="type-body text-emerald-700">
                   Open ledger
                 </a>
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 type-caption text-slate-500">
                 Sourced facts only. Source: Rising Nepal, as reported; verify
                 the publication date.
               </p>
-              <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-700">
+              <ul className="mt-4 space-y-3 type-body text-slate-700">
                 {ledgerFacts.map((fact) => (
                   <li key={fact} className="flex gap-2">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
+                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
                     {fact}
                   </li>
                 ))}
@@ -362,11 +362,11 @@ export default function Dashboard() {
             </div>
 
             <div className="panel">
-              <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+              <h2 className="flex items-center gap-2 type-tagline text-slate-900">
                 <ShieldCheck size={17} className="text-emerald-700" />
                 Safeguards
               </h2>
-              <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-700">
+              <ul className="mt-4 space-y-3 type-body text-slate-700">
                 <li>
                   Never names a factory as guilty. Shows candidate source zones
                   with probabilities.
@@ -389,24 +389,27 @@ export default function Dashboard() {
           <section className="panel">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-semibold text-slate-900">
+                <h2 className="type-tagline text-slate-900">
                   Recent community reports
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 type-caption text-slate-500">
                   Sample records for demonstrating the reporting workflow.
                 </p>
               </div>
-              <a href="/reports" className="text-sm font-medium text-emerald-700">
+              <a href="/reports" className="type-body text-emerald-700">
                 View reports
               </a>
             </div>
             <ReportFeed />
           </section>
 
-          <footer className="pb-5 text-center text-xs leading-5 text-slate-400">
-            Kinetic Trace · Built by Kinetic Minds · Catalyst 2026
-            <br />
-            Demonstration data is not verified environmental evidence.
+          <footer className="pb-5 text-center text-slate-400">
+            <p className="type-fine-print">
+              Kinetic Trace · Built by Kinetic Minds · Catalyst 2026
+            </p>
+            <p className="mt-1.5 type-micro-legal">
+              Demonstration data is not verified environmental evidence.
+            </p>
           </footer>
         </div>
       </main>
