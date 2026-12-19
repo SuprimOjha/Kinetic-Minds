@@ -117,6 +117,62 @@ describe("deterministic upwind ranking", () => {
   });
 });
 
+describe("upwind confidence tiers and cone edges", () => {
+  const north = { id: "north", name: "Demo north zone", latitude: origin.latitude + 0.01, longitude: origin.longitude };
+  const south = { id: "south", name: "Demo south zone", latitude: origin.latitude - 0.01, longitude: origin.longitude };
+  const northEast = {
+    id: "north-east",
+    name: "Demo north-east zone",
+    latitude: origin.latitude + 0.01,
+    longitude: origin.longitude + 0.003,
+  };
+
+  it("calculates the remaining cardinal bearings", () => {
+    expect(bearingDegrees(origin, { latitude: origin.latitude + 0.01, longitude: origin.longitude })).toBeCloseTo(0, 0);
+    expect(bearingDegrees(origin, { latitude: origin.latitude - 0.01, longitude: origin.longitude })).toBeCloseTo(180, 0);
+    expect(bearingDegrees(origin, { latitude: origin.latitude, longitude: origin.longitude - 0.01 })).toBeCloseTo(270, 0);
+  });
+
+  it("reports zero distance for identical points", () => {
+    expect(distanceKm(origin, origin)).toBe(0);
+  });
+
+  it("reports low confidence when the wind is too calm to trust a direction", () => {
+    const result = rankUpwindCandidates(origin, 0, 3, [north]);
+    expect(result.candidates.length).toBe(1);
+    expect(result.confidence).toBe("low");
+  });
+
+  it("reports medium confidence for a single candidate in usable wind", () => {
+    const result = rankUpwindCandidates(origin, 0, 10, [north]);
+    expect(result.candidates.length).toBe(1);
+    expect(result.candidates[0].probability).toBeCloseTo(1);
+    expect(result.confidence).toBe("medium");
+  });
+
+  it("reports high confidence with at least two candidates in strong wind", () => {
+    const result = rankUpwindCandidates(origin, 0, 20, [north, northEast]);
+    expect(result.candidates.length).toBe(2);
+    expect(result.confidence).toBe("high");
+  });
+
+  it("sorts candidate zones by descending relative score", () => {
+    const result = rankUpwindCandidates(origin, 0, 20, [northEast, north]);
+    expect(result.candidates.map((item) => item.industryId)).toEqual(["north", "north-east"]);
+  });
+
+  it("excludes zones downwind or outside the wind-from cone", () => {
+    const result = rankUpwindCandidates(origin, 0, 20, [south, {
+      id: "far-east",
+      name: "Demo far east zone",
+      latitude: origin.latitude,
+      longitude: origin.longitude + 0.01,
+    }]);
+    expect(result.candidates).toEqual([]);
+    expect(result.confidence).toBe("low");
+  });
+});
+
 describe("NASA FIRMS CSV filtering", () => {
   it("keeps only detections within 10 km and the preceding 24 hours", () => {
     const csv = [
