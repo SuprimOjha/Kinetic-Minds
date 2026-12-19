@@ -13,7 +13,7 @@ import {
   Wind,
   ShieldCheck,
   Scale,
-} from "lucide-react";
+} from "@/components/icons";
 
 import Sidebar from "@/components/Sidebar";
 import StatCard from "@/components/StatCard";
