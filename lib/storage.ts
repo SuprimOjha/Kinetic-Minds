@@ -1,11 +1,43 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { stripImageMetadata, type ImageFormat } from "./image-metadata";
 
 type UploadedPhoto = {
   publicId: string;
   format: "jpg" | "png" | "webp";
 };
+
+// Decode the submitted data URL, then strip embedded metadata server-side.
+// The browser normally removes metadata by re-encoding the photo before
+// upload; this is the deterministic safeguard for clients that skip that
+// step. A photo whose container cannot be parsed confidently is stored
+// unchanged and reported in the server log rather than blocking the report.
+function decodeReportPhoto(dataUrl: string): { bytes: Buffer<ArrayBuffer>; format: ImageFormat } {
+  const match = dataUrl.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+  if (!match) throw new Error("The report photo must be a JPEG, PNG or WebP image.");
+
+  const decoded = Buffer.from(match[2], "base64");
+  if (decoded.byteLength === 0 || decoded.byteLength > 7_500_000) {
+    throw new Error("The compressed photo is too large.");
+  }
+
+  const format: ImageFormat = match[1] === "jpeg" ? "jpg" : (match[1] as ImageFormat);
+  const stripped = stripImageMetadata(decoded, format);
+  if (!stripped.parseable) {
+    console.warn("Report photo metadata inspection skipped; image structure not recognized", { format });
+  } else if (stripped.removed.length > 0) {
+    console.info("Report photo metadata stripped before storage", { format, removed: stripped.removed });
+  }
+  return { bytes: bufferFromBytes(stripped.bytes), format };
+}
+
+// Copy the bytes into a concrete ArrayBuffer-backed Buffer so the result is
+// accepted both by fs.writeFile and by the Blob multipart upload body.
+// Return type is inferred: Buffer.concat yields Buffer<ArrayBuffer>.
+function bufferFromBytes(bytes: Uint8Array) {
+  return Buffer.concat([bytes]);
+}
 
 function cloudinaryConfig() {
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
@@ -40,19 +72,12 @@ function safeLocalPhotoPath(publicId: string): string {
 }
 
 async function uploadLocalReportPhoto(dataUrl: string, caseId: string): Promise<UploadedPhoto> {
-  const match = dataUrl.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
-  if (!match) throw new Error("The report photo must be a JPEG, PNG or WebP image.");
-
-  const bytes = Buffer.from(match[2], "base64");
-  if (bytes.byteLength === 0 || bytes.byteLength > 7_500_000) {
-    throw new Error("The compressed photo is too large.");
-  }
+  const { bytes, format } = decodeReportPhoto(dataUrl);
 
   const safeCaseId = caseId.replace(/[^A-Za-z0-9_-]/g, "");
   if (!safeCaseId) throw new Error("The report identifier is invalid.");
 
   const photoId = randomUUID();
-  const format = match[1] === "jpeg" ? "jpg" : (match[1] as "png" | "webp");
   const dir = path.join(localPhotoRoot, safeCaseId);
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, `${photoId}.${format}`), bytes);
@@ -85,22 +110,16 @@ export async function uploadReportPhoto(dataUrl: string, caseId: string): Promis
     return uploadLocalReportPhoto(dataUrl, caseId);
   }
 
-  const match = dataUrl.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
-  if (!match) throw new Error("The report photo must be a JPEG, PNG or WebP image.");
-
-  const mimeType = `image/${match[1]}`;
-  const bytes = Buffer.from(match[2], "base64");
-  if (bytes.byteLength === 0 || bytes.byteLength > 7_500_000) {
-    throw new Error("The compressed photo is too large.");
-  }
+  const { bytes, format } = decodeReportPhoto(dataUrl);
 
   const config = cloudinaryConfig();
   const safeCaseId = caseId.replace(/[^A-Za-z0-9_-]/g, "");
   if (!safeCaseId) throw new Error("The report identifier is invalid.");
 
   const publicId = `reports/${safeCaseId}/${randomUUID()}`;
+  const mimeType = format === "jpg" ? "image/jpeg" : `image/${format}`;
   const form = new FormData();
-  form.set("file", new Blob([bytes], { type: mimeType }), `report.${match[1] === "jpeg" ? "jpg" : match[1]}`);
+  form.set("file", new Blob([bytes], { type: mimeType }), `report.${format}`);
   form.set("public_id", publicId);
   form.set("type", "authenticated");
   form.set("overwrite", "false");
