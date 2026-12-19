@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { CaseRecord } from "@/lib/models";
-import { canAccessCase, publicCaseRecord, type StaffSession } from "@/lib/staff-auth";
+import type { CaseRecord } from "../lib/models";
+import { canAccessCase, publicCaseRecord, type StaffSession } from "../lib/staff-auth";
 
 const sampleCase = {
   id: "KT-PRIVATE-001",
