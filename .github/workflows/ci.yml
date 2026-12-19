@@ -2,9 +2,10 @@ name: Kinetic Trace CI
 
 on:
   push:
-    branches: [main, kinetic-trace-production-hardening]
+    branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
