@@ -269,10 +269,49 @@ npm run dev
 | `ZAI_VISION_MODEL` | Vision model name |
 | `ZAI_TEXT_MODEL` | Text model name |
 | `USE_FIXTURES` | Set to `true` to force simulated AI outputs |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud for private report photos (required on Netlify) |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret; server-only |
+| `LOCAL_ADMIN_EMAIL` | Local officer mode: administrator email (self-hosted only) |
+| `LOCAL_ADMIN_PASSWORD` | Local administrator password; server-only |
+| `LOCAL_ADMIN_NAME` | Display name for the local administrator |
+| `LOCAL_DEMO_EMAIL` | Local demo officer email (self-hosted only) |
+| `LOCAL_DEMO_PASSWORD` | Local demo officer password; server-only |
+| `LOCAL_DEMO_NAME` | Display name for the local demo officer |
+| `LOCAL_SESSION_SECRET` | HMAC secret (>= 16 chars) signing local officer session cookies |
 | `DEMO_OFFICER_EMAIL` | Email of the dedicated Supabase demo officer |
 | `DEMO_OFFICER_PASSWORD` | Password for that demo officer, server-side only |
 
 Do not add `NEXT_PUBLIC_` to `SUPABASE_SECRET_KEY`, `ZAI_API_KEY` or the demo account credentials. The publishable key is not a service-role credential, but this application reads it on the server for authentication.
+
+### Z.ai provider priority
+
+The server picks its Z.ai provider in this order, so the same code runs in a
+managed cloud deployment and in a self-hosted or sandboxed environment:
+
+1. **`ZAI_API_KEY`** (recommended for production): the operator's own key is
+   used against `ZAI_BASE_URL` through the OpenAI-compatible client.
+2. **Managed gateway config**: when `ZAI_API_KEY` is empty, the server looks for
+   a `.z-ai-config` JSON file (`{"baseUrl": "...", "apiKey": "..."}`) in the
+   project directory, the home directory, or `/etc` — the same file that
+   `z-ai-web-dev-sdk` reads. Text requests go to `/chat/completions`; requests
+   carrying an image go to `/chat/completions/vision`.
+3. **Labelled simulation**: when neither is configured (or `USE_FIXTURES=true`),
+   extraction, summaries and notices fall back to the clearly marked
+   SIMULATED fixtures, exactly as before.
+
+`GET /api/ai-status` reports which provider is live (never any key material).
+
+### Deployment modes
+
+| Mode | AI | Case storage | Photos | Officer sign-in |
+| --- | --- | --- | --- | --- |
+| Production (Netlify) | `ZAI_API_KEY` or simulation | Supabase (required) | Cloudinary (required) | Supabase Auth (required) |
+| Self-hosted / sandbox | `ZAI_API_KEY`, managed config, or simulation | Local `data/cases.json`, auto-seeded | Private `data/photos/` served only via the officer photo route | Supabase Auth, or local officer accounts |
+
+The local fallbacks (local officer accounts, local photo store) are never
+active when `NETLIFY=true`; managed deployments keep requiring Supabase and
+Cloudinary exactly as before.
 
 ### Supabase setup
 
@@ -339,6 +378,7 @@ The seed endpoint inserts only missing demo IDs and leaves existing records unch
 | `/about` | Method, safeguards, limitations and external air-pollution sources |
 | `/admin` | Officer login, case queue, analytics and guided demo |
 | `/api/ledger` | Public ledger data |
+| `/api/ai-status` | Which Z.ai provider is live (no key material) |
 | `/api/admin/session` | Current officer session |
 | `/api/admin/demo-login` | Server-configured demo officer sign-in |
 | `/api/admin/reset-demo` | Non-demo administrator only; deletes demo cases only |

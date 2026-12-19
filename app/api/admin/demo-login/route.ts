@@ -1,10 +1,40 @@
-import { cookieHeader, profileForUser, supabaseAuthConfig } from "@/lib/staff-auth";
+import { cookieHeader, issueLocalSession, localAccounts, profileForUser, supabaseAuthConfig } from "@/lib/staff-auth";
 
 export async function POST() {
   const config = supabaseAuthConfig();
   const email = process.env.DEMO_OFFICER_EMAIL?.trim();
   const password = process.env.DEMO_OFFICER_PASSWORD;
-  if (!config || !email || !password) {
+
+  // Local officer mode: the dedicated demo account comes from LOCAL_DEMO_*.
+  // Never active on Netlify: managed deployments always use Supabase Auth.
+  if (!config) {
+    if (process.env.NETLIFY === "true") {
+      return Response.json({ error: "The demo officer account is not configured on the server." }, { status: 503 });
+    }
+    if (!email || !password) {
+      return Response.json({ error: "The demo officer account is not configured on the server." }, { status: 503 });
+    }
+    const demo = localAccounts().find((account) => account.role === "officer" && account.isDemo);
+    const matches = demo && email.trim().toLowerCase() === demo.email
+      && process.env.DEMO_OFFICER_PASSWORD === process.env.LOCAL_DEMO_PASSWORD;
+    if (!demo || !matches) {
+      return Response.json({ error: "Demo officer sign-in failed. Check the server-side demo account setup." }, { status: 401 });
+    }
+    try {
+      const { token, maxAge } = issueLocalSession(demo);
+      const result = Response.json({
+        signedIn: true,
+        officer: { displayName: demo.displayName, role: demo.role, isDemo: true },
+      });
+      result.headers.append("Set-Cookie", cookieHeader(token, maxAge));
+      return result;
+    } catch (error) {
+      console.error("Local demo officer sign-in failed", error);
+      return Response.json({ error: "Demo sign-in is temporarily unavailable." }, { status: 503 });
+    }
+  }
+
+  if (!email || !password) {
     return Response.json({ error: "The demo officer account is not configured on the server." }, { status: 503 });
   }
 

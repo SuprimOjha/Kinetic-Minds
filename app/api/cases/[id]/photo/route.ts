@@ -1,6 +1,6 @@
 import { getCase } from "@/lib/repository";
 import { canAccessCase, getStaffSession } from "@/lib/staff-auth";
-import { createSignedPhotoUrl } from "@/lib/storage";
+import { createSignedPhotoUrl, isLocalPhotoRef, readLocalPhoto } from "@/lib/storage";
 
 type CaseRouteContext = { params: Promise<{ id: string }> };
 
@@ -16,6 +16,20 @@ export async function GET(request: Request, context: CaseRouteContext) {
     }
     if (!record.imageCloudinaryPublicId || !record.imageCloudinaryFormat) {
       return new Response("Photo not found.", { status: 404, headers: { "Cache-Control": "no-store" } });
+    }
+
+    // Locally stored photos are private server files delivered after the
+    // officer access check; Cloudinary photos are fetched via a signed URL.
+    if (isLocalPhotoRef(record.imageCloudinaryPublicId)) {
+      const { bytes, contentType } = await readLocalPhoto(record.imageCloudinaryPublicId, record.imageCloudinaryFormat);
+      return new Response(new Uint8Array(bytes), {
+        headers: {
+          "Content-Type": contentType,
+          "Cache-Control": "private, no-store, max-age=0",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Disposition": "inline",
+        },
+      });
     }
 
     const signedUrl = createSignedPhotoUrl(record.imageCloudinaryPublicId, record.imageCloudinaryFormat);

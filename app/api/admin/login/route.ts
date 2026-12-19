@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cookieHeader, profileForUser, supabaseAuthConfig } from "@/lib/staff-auth";
+import { cookieHeader, issueLocalSession, localAccountFor, profileForUser, supabaseAuthConfig } from "@/lib/staff-auth";
 
 const loginSchema = z.object({
   email: z.string().trim().email().max(254),
@@ -10,7 +10,28 @@ export async function POST(request: Request) {
   const parsed = loginSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Enter a valid officer email and password." }, { status: 400 });
   const config = supabaseAuthConfig();
-  if (!config) return Response.json({ error: "Officer authentication is not configured on the server." }, { status: 503 });
+
+  // Local officer mode: server-configured accounts when Supabase Auth is absent.
+  // Never active on Netlify: managed deployments always use Supabase Auth.
+  if (!config) {
+    if (process.env.NETLIFY === "true") {
+      return Response.json({ error: "Officer authentication is not configured on the server." }, { status: 503 });
+    }
+    const account = localAccountFor(parsed.data.email, parsed.data.password);
+    if (!account) return Response.json({ error: "Sign-in failed. Check your officer credentials." }, { status: 401 });
+    try {
+      const { token, maxAge } = issueLocalSession(account);
+      const result = Response.json({
+        signedIn: true,
+        officer: { displayName: account.displayName, role: account.role, isDemo: account.isDemo },
+      });
+      result.headers.append("Set-Cookie", cookieHeader(token, maxAge));
+      return result;
+    } catch (error) {
+      console.error("Local officer sign-in failed", error);
+      return Response.json({ error: "Officer sign-in is temporarily unavailable." }, { status: 503 });
+    }
+  }
 
   try {
     const response = await fetch(`${config.url}/auth/v1/token?grant_type=password`, {

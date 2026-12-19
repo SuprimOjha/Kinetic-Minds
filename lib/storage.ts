@@ -1,4 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 
 type UploadedPhoto = {
   publicId: string;
@@ -15,7 +17,74 @@ function cloudinaryConfig() {
   return { cloudName, apiKey, apiSecret };
 }
 
+// --- Local private photo store -------------------------------------------
+// When Cloudinary is not configured, photos are kept in a private server-side
+// directory that is never statically served. Delivery still goes exclusively
+// through the authenticated /api/cases/[id]/photo route, so the privacy model
+// (officer-only access, no public asset URL) is preserved.
+
+const localPhotoRoot = path.join(process.cwd(), "data", "photos");
+const localPublicIdPattern = /^local\/KT-[A-Z0-9]{8}\/[0-9a-f-]{36}$/;
+
+export function isLocalPhotoRef(publicId: string | undefined): boolean {
+  return Boolean(publicId && localPublicIdPattern.test(publicId));
+}
+
+function safeLocalPhotoPath(publicId: string): string {
+  if (!localPublicIdPattern.test(publicId)) throw new Error("The stored local photo reference is invalid.");
+  const resolved = path.resolve(localPhotoRoot, publicId.slice("local/".length));
+  if (!resolved.startsWith(path.resolve(localPhotoRoot) + path.sep)) {
+    throw new Error("The stored local photo reference is invalid.");
+  }
+  return resolved;
+}
+
+async function uploadLocalReportPhoto(dataUrl: string, caseId: string): Promise<UploadedPhoto> {
+  const match = dataUrl.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+  if (!match) throw new Error("The report photo must be a JPEG, PNG or WebP image.");
+
+  const bytes = Buffer.from(match[2], "base64");
+  if (bytes.byteLength === 0 || bytes.byteLength > 7_500_000) {
+    throw new Error("The compressed photo is too large.");
+  }
+
+  const safeCaseId = caseId.replace(/[^A-Za-z0-9_-]/g, "");
+  if (!safeCaseId) throw new Error("The report identifier is invalid.");
+
+  const photoId = randomUUID();
+  const format = match[1] === "jpeg" ? "jpg" : (match[1] as "png" | "webp");
+  const dir = path.join(localPhotoRoot, safeCaseId);
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, `${photoId}.${format}`), bytes);
+  return { publicId: `local/${safeCaseId}/${photoId}`, format };
+}
+
+export async function readLocalPhoto(
+  publicId: string,
+  format: "jpg" | "png" | "webp",
+): Promise<{ bytes: Buffer; contentType: string }> {
+  if (!["jpg", "png", "webp"].includes(format)) throw new Error("The stored local photo format is invalid.");
+  const basePath = safeLocalPhotoPath(publicId);
+  const bytes = await readFile(`${basePath}.${format}`);
+  const contentType = format === "jpg" ? "image/jpeg" : format === "png" ? "image/png" : "image/webp";
+  return { bytes, contentType };
+}
+
 export async function uploadReportPhoto(dataUrl: string, caseId: string): Promise<UploadedPhoto> {
+  const cloudinaryReady = Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME?.trim()
+    && process.env.CLOUDINARY_API_KEY?.trim()
+    && process.env.CLOUDINARY_API_SECRET?.trim(),
+  );
+  if (!cloudinaryReady) {
+    // The local private store needs a writable server filesystem; managed
+    // serverless deployments (Netlify) must configure Cloudinary instead.
+    if (process.env.NETLIFY === "true") {
+      throw new Error("Cloudinary photo storage is not configured. Set the cloud name, API key and API secret.");
+    }
+    return uploadLocalReportPhoto(dataUrl, caseId);
+  }
+
   const match = dataUrl.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
   if (!match) throw new Error("The report photo must be a JPEG, PNG or WebP image.");
 
