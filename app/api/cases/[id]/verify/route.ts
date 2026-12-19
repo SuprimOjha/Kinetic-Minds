@@ -15,6 +15,9 @@ export async function POST(request: Request, context: RouteContext<"/api/cases/[
   const current = await getCase(id);
   if (!current) return Response.json({ error: "Case not found." }, { status: 404 });
   if (!canAccessCase(staff, current)) return Response.json({ error: "You are not authorized to review this case." }, { status: 403 });
+  if (current.status === "approved" || current.status === "rejected") {
+    return Response.json({ error: "Approved or rejected cases cannot be re-verified through this workflow." }, { status: 409 });
+  }
 
   const parsed = verifySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Add a verification note and all checklist items." }, { status: 400 });
