@@ -86,6 +86,7 @@ export type Notice = {
 
 export type CaseRecord = ReportInput & {
   id: string;
+  imageStoragePath?: string;
   title: string;
   place: string;
   status: (typeof investigationStatuses)[number];
