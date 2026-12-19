@@ -22,10 +22,10 @@ export default function AboutPage() {
             The World Bank&apos;s June 2025 Nepal assessment identifies air pollution as the country&apos;s leading risk factor for death and disability. It reports about 26,000 premature deaths annually, an average life-expectancy reduction of 3.4 years, and an economic cost above 6% of GDP.
           </p>
           <p className="mt-3 type-body text-slate-600">
-            The 2025 Air Quality Life Index identifies Koshi as Nepal's second most polluted province and estimates that residents could gain about 3.6 years of life expectancy if particulate pollution were reduced to the WHO guideline.
+            The 2025 Air Quality Life Index identifies Koshi as Nepal&apos;s second most polluted province and estimates that residents could gain about 3.6 years of life expectancy if particulate pollution were reduced to the WHO guideline.
           </p>
           <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 type-caption text-amber-900">
-            These estimates concern air pollution from all sources, not factories alone. They are national or provincial health-impact estimates, not measurements of pollution from any particular facility or this platform's reporting area.
+            These estimates concern air pollution from all sources, not factories alone. They are national or provincial health-impact estimates, not measurements of pollution from any particular facility or this platform&apos;s reporting area.
           </p>
           <div className="mt-4 flex flex-col gap-2 type-caption">
             <a className="text-emerald-800 underline underline-offset-2" href={sources.worldBank} target="_blank" rel="noreferrer">World Bank · Air Pollution Is the Number One Health Risk Factor in Nepal (17 June 2025)</a>
