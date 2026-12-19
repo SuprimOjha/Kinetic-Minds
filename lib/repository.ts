@@ -73,7 +73,7 @@ function seedCases(): CaseRecord[] {
       place: item.place,
       time: item.time,
       language: "English",
-      status: index === 1 ? "notice drafted" : index === 2 ? "verified" : "new",
+      status: "new",
       createdAt: now,
       isDemo: true,
       extraction,
@@ -94,7 +94,7 @@ function seedCases(): CaseRecord[] {
         { item: "Location and time independently checked", checked: false },
         { item: "Supporting evidence reviewed", checked: false },
       ],
-      timeline: [{ status: "new", at: item.time, note: "DEMO seed report" }],
+      timeline: [{ status: "new", at: item.time, note: "DEMO seed report; requires human verification." }],
     } satisfies CaseRecord;
   });
 }

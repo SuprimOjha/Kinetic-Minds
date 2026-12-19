@@ -222,7 +222,7 @@ body {
 .sticky-case-actions {
   position: fixed;
   right: 0;
-  bottom: 64px;
+  bottom: calc(64px + env(safe-area-inset-bottom));
   left: 0;
   z-index: 1050;
   display: flex;
@@ -232,6 +232,10 @@ body {
   background: rgb(255 255 255 / 97%);
   padding: 8px 12px;
   box-shadow: 0 -4px 18px rgb(15 23 42 / 8%);
+}
+
+.dashboard-camera-fab {
+  bottom: calc(80px + env(safe-area-inset-bottom));
 }
 
 .category-pill {
@@ -350,6 +354,10 @@ body {
       right: 0;
       bottom: 0;
       left: 255px;
+    }
+
+    .dashboard-camera-fab {
+      bottom: 5rem;
     }
   }
 }

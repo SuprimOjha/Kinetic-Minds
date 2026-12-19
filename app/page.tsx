@@ -82,7 +82,8 @@ function WeatherCard() {
     fetch("/api/weather?lat=26.4525&lon=87.2718", { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error("weather unavailable");
-        return res.json();
+        return res.json(          </div>
+        );
       })
       .then((json: WeatherContext) => {
         setData(json);
@@ -408,7 +409,7 @@ export default function Dashboard() {
       <a
         href="/reports?camera=1"
         aria-label="Take a photo and submit a report"
-        className="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-white shadow-lg lg:hidden"
+        className="dashboard-camera-fab fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-white shadow-lg lg:hidden"
       >
         <Camera size={24} />
       </a>

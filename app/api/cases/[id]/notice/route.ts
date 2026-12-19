@@ -1,6 +1,6 @@
+import { z } from "zod";
 import { getCase, updateCase } from "@/lib/repository";
 import { draftText } from "@/lib/zai";
-import { z } from "zod";
 
 const editSchema = z.object({
   nepali: z.string().trim().min(20).max(5000),
@@ -13,19 +13,6 @@ export async function POST(_request: Request, context: RouteContext<"/api/cases/
   if (!record) return Response.json({ error: "Case not found." }, { status: 404 });
   if (record.status !== "verified" && record.status !== "notice drafted") {
     return Response.json({ error: "Complete the human verification checklist before drafting a notice." }, { status: 409 });
-  }
-
-  export async function PATCH(request: Request, context: RouteContext<"/api/cases/[id]/notice">) {
-    const { id } = await context.params;
-    const parsed = editSchema.safeParse(await request.json().catch(() => null));
-    if (!parsed.success) return Response.json({ error: "Please review both notice texts." }, { status: 400 });
-    const record = await updateCase(id, (current) => {
-      if (!current.notice || current.notice.status !== "draft") return current;
-      return { ...current, notice: { ...current.notice, ...parsed.data } };
-    });
-    if (!record) return Response.json({ error: "Case not found." }, { status: 404 });
-    if (!record.notice || record.notice.status !== "draft") return Response.json({ error: "Only a draft notice can be edited." }, { status: 409 });
-    return Response.json({ case: record });
   }
   const prompt = JSON.stringify({
     reportedObservation: record.text,
@@ -59,4 +46,17 @@ export async function POST(_request: Request, context: RouteContext<"/api/cases/
     console.error("Notice drafting failed", error);
     return Response.json({ error: "Could not draft a notice. No notice was sent." }, { status: 502 });
   }
+}
+
+export async function PATCH(request: Request, context: RouteContext<"/api/cases/[id]/notice">) {
+  const { id } = await context.params;
+  const parsed = editSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: "Please review both notice texts." }, { status: 400 });
+  const record = await updateCase(id, (current) => {
+    if (!current.notice || current.notice.status !== "draft") return current;
+    return { ...current, notice: { ...current.notice, ...parsed.data } };
+  });
+  if (!record) return Response.json({ error: "Case not found." }, { status: 404 });
+  if (!record.notice || record.notice.status !== "draft") return Response.json({ error: "Only a draft notice can be edited." }, { status: 409 });
+  return Response.json({ case: record });
 }
