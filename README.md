@@ -58,6 +58,7 @@ Apply the migrations in order from **Supabase Dashboard → SQL Editor**:
 1. `supabase/migrations/202612190001_create_kinetic_cases.sql`
 2. `supabase/migrations/202612190002_add_operational_tables.sql`
 3. `supabase/migrations/202612190003_allow_rejected_cases.sql`
+4. `supabase/migrations/202612190004_server_managed_private_photos.sql`
 
 The current application repository persists its active `CaseRecord` JSON in `public.kinetic_cases`. The normalized tables created by migration 002 are a forward-looking operational schema and are not yet the application's source of truth. No existing data should be dropped.
 
@@ -130,7 +131,7 @@ GitHub Actions runs the same checks on pushes to the production-hardening branch
 
 | Component | Data type |
 | --- | --- |
-| Resident-submitted text, photo, time and location | Real user submission when provided by a resident |
+| Resident-submitted text, photo, time and location | Real user submission when provided by a resident; new Supabase-backed photos are stored in the private bucket and exposed to officers by short-lived signed URLs |
 | Z.ai extraction and notice drafting | Real model output when configured; otherwise SIMULATED |
 | Open-Meteo report-time weather | External model data when available; otherwise SIMULATED fallback |
 | NASA POWER context | External coarse-grid satellite/model product when available; otherwise SIMULATED fallback |
