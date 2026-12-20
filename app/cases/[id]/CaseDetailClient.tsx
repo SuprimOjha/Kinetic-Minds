@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, Check, FileDown } from "@/components/icons";
+import { ArrowLeft, Check, FileDown, X } from "@/components/icons";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
 import StatusChip from "@/components/StatusChip";
@@ -51,6 +51,21 @@ export default function CaseDetailClient({ id }: { id: string }) {
   const [message, setMessage] = useState("");
   const [canReview, setCanReview] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
+  const [photoZoom, setPhotoZoom] = useState(false);
+
+  useEffect(() => {
+    if (!photoZoom) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPhotoZoom(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [photoZoom]);
 
   useEffect(() => {
     let active = true;
@@ -184,15 +199,25 @@ export default function CaseDetailClient({ id }: { id: string }) {
             <h2 className="type-tagline text-ink">Reported facts</h2>
 
             {record.imageCloudinaryPublicId && (
-              <div className="product-image-frame relative mt-5 h-80 w-full overflow-hidden bg-surface">
-                <Image
-                  unoptimized
-                  fill
-                  sizes="(max-width: 1280px) 100vw, 600px"
-                  src={`/api/cases/${encodeURIComponent(record.id)}/photo`}
-                  alt="Submitted environmental observation"
-                  className="object-contain"
-                />
+              <div className="mt-5">
+                <button
+                  type="button"
+                  onClick={() => setPhotoZoom(true)}
+                  aria-label="View evidence photo at full size"
+                  className="product-image-frame group relative block h-80 w-full cursor-zoom-in overflow-hidden bg-surface"
+                >
+                  <Image
+                    unoptimized
+                    fill
+                    sizes="(max-width: 1280px) 100vw, 600px"
+                    src={`/api/cases/${encodeURIComponent(record.id)}/photo`}
+                    alt="Submitted environmental observation"
+                    className="object-contain transition-transform duration-200 group-hover:scale-[1.04]"
+                  />
+                </button>
+                <p className="mt-2 type-fine-print text-muted">
+                  Select the photo to inspect it at full size.
+                </p>
               </div>
             )}
 
@@ -583,6 +608,39 @@ export default function CaseDetailClient({ id }: { id: string }) {
             </Link>
             .
           </p>
+        </div>
+      )}
+
+      {photoZoom && record.imageCloudinaryPublicId && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Evidence photo, full size"
+          onClick={() => setPhotoZoom(false)}
+          className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/85 p-4 sm:p-10"
+        >
+          <button
+            type="button"
+            onClick={() => setPhotoZoom(false)}
+            aria-label="Close full size photo"
+            className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/12 text-white backdrop-blur transition hover:bg-white/20"
+          >
+            <X size={20} />
+          </button>
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="product-image-frame relative h-full w-full"
+          >
+            <Image
+              unoptimized
+              fill
+              sizes="100vw"
+              src={`/api/cases/${encodeURIComponent(record.id)}/photo`}
+              alt="Submitted environmental observation, full size"
+              className="object-contain"
+              priority
+            />
+          </div>
         </div>
       )}
     </PageShell>

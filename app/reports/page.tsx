@@ -31,7 +31,7 @@ function localDateTimeValue() {
   return new Date(now.getTime() - offset).toISOString().slice(0, 16);
 }
 
-function canvasToJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
+function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (result) =>
@@ -39,7 +39,7 @@ function canvasToJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
           ? resolve(result)
           : reject(new Error("Photo compression failed. Please choose another photo.")),
       "image/jpeg",
-      0.8,
+      quality,
     );
   });
 }
@@ -56,17 +56,57 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-async function compressPhoto(file: Blob): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+// Evidence photos are reviewed by officers and fed to the plume analysis, so
+// they are captured at up to 2560px with high-quality downsampling. The
+// encoder only steps down when the encoded data URL would exceed the
+// serverless request budget (Netlify rejects request bodies above ~6MB), so
+// every submission keeps the sharpest image the network can carry. The
+// previous 1280px cap was what made uploaded photos look unclear.
+const photoMaxEdge = 2560;
+const photoMinEdge = 720;
+const photoTargetChars = 5_000_000;
+const photoQualityLadder = [0.85, 0.78, 0.7, 0.6];
+
+function drawScaled(source: CanvasImageSource, width: number, height: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.width = Math.max(1, Math.round(width));
+  canvas.height = Math.max(1, Math.round(height));
   const context = canvas.getContext("2d");
   if (!context) throw new Error("This browser could not prepare the photo.");
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return blobToDataUrl(await canvasToJpeg(canvas));
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
+  context.drawImage(source, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+async function encodePhoto(source: CanvasImageSource, sourceWidth: number, sourceHeight: number): Promise<string> {
+  const longestEdge = Math.max(sourceWidth, sourceHeight);
+  if (!longestEdge) throw new Error("The photo could not be read.");
+  let edge = Math.min(photoMaxEdge, longestEdge);
+  for (;;) {
+    const scale = edge / longestEdge;
+    const canvas = drawScaled(source, sourceWidth * scale, sourceHeight * scale);
+    for (const quality of photoQualityLadder) {
+      const dataUrl = await blobToDataUrl(await canvasToJpeg(canvas, quality));
+      if (dataUrl.length <= photoTargetChars) return dataUrl;
+    }
+    if (edge <= photoMinEdge) {
+      // Guaranteed exit for pathological inputs: encode the smallest canvas.
+      return blobToDataUrl(await canvasToJpeg(canvas, photoQualityLadder[photoQualityLadder.length - 1]));
+    }
+    edge = Math.max(photoMinEdge, Math.round(edge * 0.75));
+  }
+}
+
+async function compressPhoto(file: Blob): Promise<string> {
+  // "from-image" honours the EXIF rotation embedded by phone cameras so
+  // portrait evidence photos are never stored sideways or upside down.
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  try {
+    return await encodePhoto(bitmap, bitmap.width, bitmap.height);
+  } finally {
+    bitmap.close();
+  }
 }
 
 const maxDetailLength = 4000;
@@ -211,15 +251,7 @@ export default function ReportsPage() {
       return;
     }
     try {
-      const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
-      canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("Could not prepare the photo.");
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const compressed = await canvasToJpeg(canvas);
-      setPhoto(await blobToDataUrl(compressed));
+      setPhoto(await encodePhoto(video, video.videoWidth, video.videoHeight));
       setPhotoLabel("Camera capture");
       closeCamera();
       setError("");
