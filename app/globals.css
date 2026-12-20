@@ -749,6 +749,83 @@
   color: var(--body);
 }
 
+/* Homepage hero panorama backdrop
+   The submitted-evidence panorama (satellite, Himalayan ridge, river bridge)
+   fills the hero tile behind the headline and stat cards. Edges dissolve into
+   the page background via a mask so the artwork blends in both themes, and a
+   translucent veil keeps the headline legible. Decorative only. */
+.hero-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.hero-backdrop-image {
+  object-fit: cover;
+  object-position: center 62%;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 16%,
+    black 68%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 16%,
+    black 68%,
+    transparent 100%
+  );
+}
+
+.hero-backdrop-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(249, 251, 253, 0.4);
+}
+
+[data-theme="dark"] .hero-backdrop-veil {
+  background: rgba(9, 12, 18, 0.52);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 640px) {
+  .hero-tile {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  /* Portrait crop: anchor on the ridge, river and bridge band */
+  .hero-backdrop-image {
+    object-position: 58% 58%;
+  }
+
+  .hero-backdrop-veil {
+    background: rgba(249, 251, 253, 0.5);
+  }
+
+  [data-theme="dark"] .hero-backdrop-veil {
+    background: rgba(9, 12, 18, 0.62);
+  }
+}
+
+@media print {
+  .hero-backdrop {
+    display: none;
+  }
+}
+
 .tile-parchment {
   background: var(--canvas);
   color: var(--body);

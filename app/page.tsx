@@ -1,10 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronRight } from "@/components/icons";
 
+import heroPanorama from "@/assets/hero-panorama.webp";
 import Sidebar from "@/components/Sidebar";
 import SiteFooter from "@/components/SiteFooter";
 import StatCard from "@/components/StatCard";
@@ -178,8 +180,21 @@ export default function Dashboard() {
       <Sidebar />
 
       <main>
-        <section className="tile-light">
-          <div className="content-narrow text-center">
+        <section className="tile-light hero-tile">
+          <div className="hero-backdrop" aria-hidden="true">
+            <Image
+              src={heroPanorama}
+              alt=""
+              fill
+              priority
+              placeholder="blur"
+              sizes="100vw"
+              className="hero-backdrop-image"
+            />
+            <div className="hero-backdrop-veil" />
+          </div>
+
+          <div className="hero-content content-narrow text-center">
             <h1 className="type-hero-display">{t("home_title")}</h1>
             <p className="mx-auto mt-3 max-w-xl type-lead">{t("home_tagline")}</p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -192,7 +207,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="content-narrow mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="hero-content content-narrow mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard title={t("home_stat_reports")} value={String(caseCounts.total)} description={t("home_stat_reports_desc")} />
             <StatCard title={t("home_stat_review")} value={String(caseCounts.underReview)} description={t("home_stat_review_desc")} />
             <StatCard title={t("home_stat_hotspots")} value={String(caseCounts.hotspots)} description={t("home_stat_hotspots_desc")} />
