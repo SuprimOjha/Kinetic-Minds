@@ -36,7 +36,7 @@ export default function Sidebar() {
                 src="/logo.png"
                 alt="Kinetic Trace"
                 width={1024}
-                height={451}
+                height={427}
                 priority
                 className="h-10 w-auto object-contain"
               />
@@ -61,7 +61,7 @@ export default function Sidebar() {
               <Link
                 href="/cases"
                 aria-label={t("nav_search_cases")}
-                className="flex h-11 w-11 items-center justify-center text-white/60 transition-colors hover:text-white"
+                className="flex h-11 w-11 items-center justify-center text-nav-muted transition-colors hover:text-nav-ink"
               >
                 <Search size={16} />
               </Link>
@@ -80,7 +80,7 @@ export default function Sidebar() {
               onClick={() => setMenuOpen((open) => !open)}
               aria-label={menuOpen ? t("nav_close_menu") : t("nav_open_menu")}
               aria-expanded={menuOpen}
-              className="-ml-2 flex h-11 w-11 items-center justify-center text-white"
+              className="-ml-2 flex h-11 w-11 items-center justify-center text-nav-ink"
             >
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -99,7 +99,7 @@ export default function Sidebar() {
             <Link
               href="/cases"
               aria-label={t("nav_search_cases")}
-              className="-mr-2 flex h-11 w-11 items-center justify-center text-white/60"
+              className="-mr-2 flex h-11 w-11 items-center justify-center text-nav-muted"
             >
               <Search size={16} />
             </Link>
@@ -107,14 +107,14 @@ export default function Sidebar() {
         </div>
 
         {menuOpen && (
-          <div className="border-t border-white/10 bg-black px-6 pb-6 pt-3 min-[834px]:hidden">
+          <div className="border-t border-nav-hairline bg-nav-surface px-6 pb-6 pt-3 min-[834px]:hidden">
             <ul className="space-y-1">
               {navigation.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     onClick={() => setMenuOpen(false)}
-                    className={`block type-dense-link ${isActive(item.href) ? "text-white" : "text-white/60"}`}
+                    className={`block type-dense-link ${isActive(item.href) ? "text-nav-ink" : "text-nav-muted"}`}
                   >
                     {t(item.labelKey)}
                   </Link>
@@ -124,7 +124,7 @@ export default function Sidebar() {
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <ThemeToggle />
               <LanguageToggle />
-              <InstallAppButton className="pearl-button !bg-white/10 !text-white" />
+              <InstallAppButton className="pearl-button !bg-nav-chip !text-nav-ink" />
             </div>
           </div>
         )}

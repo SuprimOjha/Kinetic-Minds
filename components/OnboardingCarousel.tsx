@@ -214,10 +214,10 @@ export default function OnboardingCarousel() {
     <div className="tour-overlay" role="dialog" aria-modal="true" aria-label={t("tour_aria")}>
       <div className="tour-top">
         <Image
-          src="/logo.png"
+          src="/logo-white.png"
           alt=""
           width={1024}
-          height={451}
+          height={427}
           className="h-7 w-auto object-contain"
         />
         <LanguageToggle />

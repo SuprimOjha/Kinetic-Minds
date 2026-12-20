@@ -3,7 +3,7 @@
    - Static assets (/_next/static, images): cache-first, revalidate in background.
    - API calls: always network (evidence data must be fresh). */
 
-const VERSION = "kt-static-v2";
+const VERSION = "kt-static-v3";
 const STATIC_CACHE = `${VERSION}-static`;
 const OFFLINE_URL = "/offline";
 
