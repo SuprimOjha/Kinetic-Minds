@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { AlertTriangle } from "@/components/icons";
+import OfflineRetry from "@/components/OfflineRetry";
 
 export const metadata = {
   title: "Offline",
@@ -16,9 +16,11 @@ export default function OfflinePage() {
         Kinetic Trace could not reach the network. Previously visited pages stay
         available; submit your report once the connection returns.
       </p>
-      <Link href="/" className="primary-button">
-        Back to overview
-      </Link>
+      <p className="max-w-md type-caption text-muted">
+        Still stuck after retrying? Switch networks — Wi-Fi and mobile data do
+        not always reach the same hosting domain.
+      </p>
+      <OfflineRetry />
     </main>
   );
 }

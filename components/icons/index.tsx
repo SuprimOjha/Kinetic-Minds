@@ -25,6 +25,7 @@ type IconName =
   | "mic"
   | "moon"
   | "plus"
+  | "rotate-cw"
   | "scale"
   | "search"
   | "send"
@@ -57,6 +58,7 @@ const paths: Record<IconName, ReactNode> = {
   mic: <><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8" /></>,
   moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />,
   plus: <path d="M12 5v14m-7-7h14" />,
+  "rotate-cw": <><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></>,
   scale: <><path d="M12 3v18m-7 0h14M5 6h14M7 6l-4 7h8L7 6Zm10 0-4 7h8l-4-7Z" /></>,
   search: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></>,
   send: <><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></>,
@@ -113,6 +115,7 @@ export const Menu = makeIcon("menu");
 export const Mic = makeIcon("mic");
 export const Moon = makeIcon("moon");
 export const Plus = makeIcon("plus");
+export const RotateCw = makeIcon("rotate-cw");
 export const Scale = makeIcon("scale");
 export const Search = makeIcon("search");
 export const Send = makeIcon("send");
